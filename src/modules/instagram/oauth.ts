@@ -15,9 +15,18 @@ const oauthStateSchema = z.object({
   nonce: z.string().min(1),
 });
 
+const DEFAULT_TOKEN_EXPIRY_SECONDS = 5184000; // 60 days
+
 const tokenResponseSchema = z.object({
   access_token: z.string().min(1),
-  expires_in: z.number().int().positive().optional(),
+  expires_in: z
+    .number()
+    .int()
+    .nonnegative()
+    .optional()
+    .transform((val) =>
+      val && val > 0 ? val : DEFAULT_TOKEN_EXPIRY_SECONDS
+    ),
 });
 
 const accountsResponseSchema = z.object({
@@ -164,7 +173,7 @@ export async function exchangeCodeForLongLivedToken(
   const accountsUrl = new URL(`${GRAPH_API_BASE}/me/accounts`);
   accountsUrl.searchParams.set(
     "fields",
-    "instagram_business_account{id,username}"
+    "instagram_business_account{id,username},name"
   );
   accountsUrl.searchParams.set("access_token", tokenParsed.access_token);
 
@@ -174,14 +183,15 @@ export async function exchangeCodeForLongLivedToken(
       await accountsRes.json()
     );
     if (accountsParsed.success) {
-      const igAccount = accountsParsed.data.data.find(
+      const pageWithIg = accountsParsed.data.data.find(
         (page) => page.instagram_business_account !== undefined
-      )?.instagram_business_account;
+      );
+      const igAccount = pageWithIg?.instagram_business_account;
 
       if (igAccount) {
         return {
           igUserId: igAccount.id,
-          username: igAccount.username ?? igAccount.id,
+          username: igAccount.username ?? pageWithIg?.name ?? igAccount.id,
           accessToken: tokenParsed.access_token,
           expiresIn: tokenParsed.expires_in,
         };
