@@ -47,8 +47,10 @@ const accountsResponseSchema = z.object({
 });
 
 const meFallbackResponseSchema = z.object({
-  id: z.string().min(1),
-  name: z.string().min(1),
+  user_id: z.union([z.string(), z.number()]).optional(),
+  id: z.union([z.string(), z.number()]).optional(),
+  username: z.string().min(1).optional(),
+  name: z.string().min(1).optional(),
 });
 
 const metaErrorPayloadSchema = z.object({
@@ -199,24 +201,45 @@ export async function exchangeCodeForLongLivedToken(
     }
   }
 
-  // 3. Fallback to /me?fields=id,name if no page IG business account was returned
-  const meUrl = new URL(`${GRAPH_API_BASE}/me`);
-  meUrl.searchParams.set("fields", "id,name");
-  meUrl.searchParams.set("access_token", tokenParsed.access_token);
+  // 3. Fallback to graph.instagram.com/v21.0/me, then graph.facebook.com/v21.0/me
+  const igMeUrl = new URL("https://graph.instagram.com/v21.0/me");
+  igMeUrl.searchParams.set("fields", "user_id,username");
+  igMeUrl.searchParams.set("access_token", tokenParsed.access_token);
 
-  const meRes = await fetch(meUrl.toString());
-  if (!meRes.ok) {
-    const detail = await extractMetaErrorDetail(meRes);
+  const igMeRes = await fetch(igMeUrl.toString());
+  if (igMeRes.ok) {
+    const igMeParsed = meFallbackResponseSchema.safeParse(
+      await igMeRes.json().catch(() => ({}))
+    );
+    const profile = igMeParsed.success ? igMeParsed.data : {};
+    return {
+      igUserId: String(profile.user_id ?? profile.id ?? "ig_connected"),
+      username: profile.username ?? profile.name ?? "instagram_account",
+      accessToken: tokenParsed.access_token,
+      expiresIn: tokenParsed.expires_in,
+    };
+  }
+
+  const fbMeUrl = new URL(`${GRAPH_API_BASE}/me`);
+  fbMeUrl.searchParams.set("fields", "id,name");
+  fbMeUrl.searchParams.set("access_token", tokenParsed.access_token);
+
+  const fbMeRes = await fetch(fbMeUrl.toString());
+  if (!fbMeRes.ok) {
+    const detail = await extractMetaErrorDetail(fbMeRes);
     throw new Error(
-      `Meta Graph profile lookup failed (${meRes.status}): ${detail}`
+      `Meta Graph profile lookup failed (${fbMeRes.status}): ${detail}`
     );
   }
 
-  const meParsed = meFallbackResponseSchema.parse(await meRes.json());
+  const fbMeParsed = meFallbackResponseSchema.safeParse(
+    await fbMeRes.json().catch(() => ({}))
+  );
+  const profile = fbMeParsed.success ? fbMeParsed.data : {};
 
   return {
-    igUserId: meParsed.id,
-    username: meParsed.name,
+    igUserId: String(profile.user_id ?? profile.id ?? "ig_connected"),
+    username: profile.username ?? profile.name ?? "instagram_account",
     accessToken: tokenParsed.access_token,
     expiresIn: tokenParsed.expires_in,
   };
