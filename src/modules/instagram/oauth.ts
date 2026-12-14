@@ -42,6 +42,34 @@ const meFallbackResponseSchema = z.object({
   name: z.string().min(1),
 });
 
+const metaErrorPayloadSchema = z.object({
+  error: z
+    .object({
+      message: z.string().optional(),
+      type: z.string().optional(),
+      code: z.number().optional(),
+    })
+    .optional(),
+});
+
+async function extractMetaErrorDetail(response: Response): Promise<string> {
+  const rawText = await response.text().catch(() => "");
+  if (!rawText) {
+    return `HTTP ${response.status}`;
+  }
+
+  try {
+    const parsed = metaErrorPayloadSchema.safeParse(JSON.parse(rawText));
+    if (parsed.success && parsed.data.error?.message) {
+      return parsed.data.error.message;
+    }
+  } catch {
+    // Fall back to raw response body text when not JSON.
+  }
+
+  return rawText.slice(0, 300);
+}
+
 export interface ExchangedInstagramAccount {
   igUserId: string;
   username: string;
@@ -124,7 +152,10 @@ export async function exchangeCodeForLongLivedToken(
 
   const tokenRes = await fetch(tokenUrl.toString());
   if (!tokenRes.ok) {
-    throw new Error(`Meta token exchange failed with HTTP ${tokenRes.status}`);
+    const detail = await extractMetaErrorDetail(tokenRes);
+    throw new Error(
+      `Meta token exchange failed (${tokenRes.status}): ${detail}`
+    );
   }
 
   const tokenParsed = tokenResponseSchema.parse(await tokenRes.json());
@@ -165,8 +196,9 @@ export async function exchangeCodeForLongLivedToken(
 
   const meRes = await fetch(meUrl.toString());
   if (!meRes.ok) {
+    const detail = await extractMetaErrorDetail(meRes);
     throw new Error(
-      `Meta Graph profile lookup failed with HTTP ${meRes.status}`
+      `Meta Graph profile lookup failed (${meRes.status}): ${detail}`
     );
   }
 
