@@ -24,6 +24,11 @@ const envSchema = z.object({
     .trim()
     .optional()
     .transform((val) => (val && val.length > 0 ? val : undefined)),
+  META_LOGIN_CONFIG_ID: z
+    .string()
+    .trim()
+    .optional()
+    .transform((val) => (val && val.length > 0 ? val : undefined)),
   META_APP_SECRET: z.string().min(1, "META_APP_SECRET is required"),
   META_VERIFY_TOKEN: z.string().min(1, "META_VERIFY_TOKEN is required"),
   APP_URL: z
@@ -42,6 +47,7 @@ function validateEnv(): Env {
     SESSION_SECRET: process.env.SESSION_SECRET,
     LLM_API_KEY: process.env.LLM_API_KEY,
     META_APP_ID: process.env.META_APP_ID,
+    META_LOGIN_CONFIG_ID: process.env.META_LOGIN_CONFIG_ID,
     META_APP_SECRET: process.env.META_APP_SECRET,
     META_VERIFY_TOKEN: process.env.META_VERIFY_TOKEN,
     APP_URL:

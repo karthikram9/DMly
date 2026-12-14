@@ -8,30 +8,38 @@ import { withTenant } from "@/lib/db/tenant";
 import { env } from "@/lib/env";
 
 const OAUTH_STATE_TTL_SECONDS = 60 * 10; // 10 minutes
-const OAUTH_SCOPES = [
-  "instagram_business_basic",
-  "instagram_business_manage_messages",
-  "instagram_business_manage_comments",
-].join(",");
+const GRAPH_API_BASE = "https://graph.facebook.com/v21.0";
 
 const oauthStateSchema = z.object({
   businessId: z.string().uuid(),
   nonce: z.string().min(1),
 });
 
-const shortTokenResponseSchema = z.object({
-  access_token: z.string().min(1),
-});
-
-const longTokenResponseSchema = z.object({
+const tokenResponseSchema = z.object({
   access_token: z.string().min(1),
   expires_in: z.number().int().positive().optional(),
 });
 
-const meResponseSchema = z.object({
-  user_id: z.union([z.string(), z.number()]).optional(),
-  id: z.union([z.string(), z.number()]).optional(),
-  username: z.string().min(1),
+const accountsResponseSchema = z.object({
+  data: z
+    .array(
+      z.object({
+        id: z.string().optional(),
+        name: z.string().optional(),
+        instagram_business_account: z
+          .object({
+            id: z.string().min(1),
+            username: z.string().min(1).optional(),
+          })
+          .optional(),
+      })
+    )
+    .default([]),
+});
+
+const meFallbackResponseSchema = z.object({
+  id: z.string().min(1),
+  name: z.string().min(1),
 });
 
 export interface ExchangedInstagramAccount {
@@ -84,14 +92,17 @@ export function buildInstagramAuthorizeUrl(state: string): string {
       "META_APP_ID is not configured. Set META_APP_ID in your environment."
     );
   }
+  if (!env.META_LOGIN_CONFIG_ID) {
+    throw new Error(
+      "META_LOGIN_CONFIG_ID is not configured. Set META_LOGIN_CONFIG_ID in your environment."
+    );
+  }
 
-  const url = new URL("https://www.instagram.com/oauth/authorize");
-  url.searchParams.set("enable_fb_login", "0");
-  url.searchParams.set("force_authentication", "1");
+  const url = new URL("https://www.facebook.com/v21.0/dialog/oauth");
   url.searchParams.set("client_id", env.META_APP_ID);
   url.searchParams.set("redirect_uri", getInstagramRedirectUri());
+  url.searchParams.set("config_id", env.META_LOGIN_CONFIG_ID);
   url.searchParams.set("response_type", "code");
-  url.searchParams.set("scope", OAUTH_SCOPES);
   url.searchParams.set("state", state);
 
   return url.toString();
@@ -104,72 +115,68 @@ export async function exchangeCodeForLongLivedToken(
     throw new Error("META_APP_ID is not configured.");
   }
 
-  // 1. Exchange authorization code for short-lived token
-  const formBody = new URLSearchParams({
-    client_id: env.META_APP_ID,
-    client_secret: env.META_APP_SECRET,
-    grant_type: "authorization_code",
-    redirect_uri: getInstagramRedirectUri(),
-    code,
-  });
+  // 1. Exchange authorization code for Graph API access token
+  const tokenUrl = new URL(`${GRAPH_API_BASE}/oauth/access_token`);
+  tokenUrl.searchParams.set("client_id", env.META_APP_ID);
+  tokenUrl.searchParams.set("redirect_uri", getInstagramRedirectUri());
+  tokenUrl.searchParams.set("client_secret", env.META_APP_SECRET);
+  tokenUrl.searchParams.set("code", code);
 
-  const shortTokenRes = await fetch(
-    "https://api.instagram.com/oauth/access_token",
-    {
-      method: "POST",
-      headers: { "Content-Type": "application/x-www-form-urlencoded" },
-      body: formBody.toString(),
+  const tokenRes = await fetch(tokenUrl.toString());
+  if (!tokenRes.ok) {
+    throw new Error(`Meta token exchange failed with HTTP ${tokenRes.status}`);
+  }
+
+  const tokenParsed = tokenResponseSchema.parse(await tokenRes.json());
+
+  // 2. Fetch connected Instagram Business Account via /me/accounts
+  const accountsUrl = new URL(`${GRAPH_API_BASE}/me/accounts`);
+  accountsUrl.searchParams.set(
+    "fields",
+    "instagram_business_account{id,username}"
+  );
+  accountsUrl.searchParams.set("access_token", tokenParsed.access_token);
+
+  const accountsRes = await fetch(accountsUrl.toString());
+  if (accountsRes.ok) {
+    const accountsParsed = accountsResponseSchema.safeParse(
+      await accountsRes.json()
+    );
+    if (accountsParsed.success) {
+      const igAccount = accountsParsed.data.data.find(
+        (page) => page.instagram_business_account !== undefined
+      )?.instagram_business_account;
+
+      if (igAccount) {
+        return {
+          igUserId: igAccount.id,
+          username: igAccount.username ?? igAccount.id,
+          accessToken: tokenParsed.access_token,
+          expiresIn: tokenParsed.expires_in,
+        };
+      }
     }
-  );
-
-  if (!shortTokenRes.ok) {
-    throw new Error(
-      `Instagram token exchange failed with HTTP ${shortTokenRes.status}`
-    );
   }
 
-  const shortParsed = shortTokenResponseSchema.parse(
-    await shortTokenRes.json()
-  );
-
-  // 2. Exchange short-lived token for 60-day long-lived token
-  const longUrl = new URL("https://graph.instagram.com/access_token");
-  longUrl.searchParams.set("grant_type", "ig_exchange_token");
-  longUrl.searchParams.set("client_secret", env.META_APP_SECRET);
-  longUrl.searchParams.set("access_token", shortParsed.access_token);
-
-  const longTokenRes = await fetch(longUrl.toString());
-  if (!longTokenRes.ok) {
-    throw new Error(
-      `Instagram long-lived token exchange failed with HTTP ${longTokenRes.status}`
-    );
-  }
-
-  const longParsed = longTokenResponseSchema.parse(await longTokenRes.json());
-
-  // 3. Fetch connected Instagram user ID & username
-  const meUrl = new URL("https://graph.instagram.com/me");
-  meUrl.searchParams.set("fields", "user_id,username");
-  meUrl.searchParams.set("access_token", longParsed.access_token);
+  // 3. Fallback to /me?fields=id,name if no page IG business account was returned
+  const meUrl = new URL(`${GRAPH_API_BASE}/me`);
+  meUrl.searchParams.set("fields", "id,name");
+  meUrl.searchParams.set("access_token", tokenParsed.access_token);
 
   const meRes = await fetch(meUrl.toString());
   if (!meRes.ok) {
     throw new Error(
-      `Instagram profile lookup failed with HTTP ${meRes.status}`
+      `Meta Graph profile lookup failed with HTTP ${meRes.status}`
     );
   }
 
-  const meParsed = meResponseSchema.parse(await meRes.json());
-  const rawUserId = meParsed.user_id ?? meParsed.id;
-  if (rawUserId === undefined) {
-    throw new Error("Instagram profile response did not include user_id");
-  }
+  const meParsed = meFallbackResponseSchema.parse(await meRes.json());
 
   return {
-    igUserId: String(rawUserId),
-    username: meParsed.username,
-    accessToken: longParsed.access_token,
-    expiresIn: longParsed.expires_in,
+    igUserId: meParsed.id,
+    username: meParsed.name,
+    accessToken: tokenParsed.access_token,
+    expiresIn: tokenParsed.expires_in,
   };
 }
 
