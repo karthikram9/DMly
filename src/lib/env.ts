@@ -19,8 +19,18 @@ const envSchema = z.object({
     .string()
     .min(16, "SESSION_SECRET must be at least 16 characters long"),
   LLM_API_KEY: z.string().min(1, "LLM_API_KEY is required"),
+  META_APP_ID: z
+    .string()
+    .trim()
+    .optional()
+    .transform((val) => (val && val.length > 0 ? val : undefined)),
   META_APP_SECRET: z.string().min(1, "META_APP_SECRET is required"),
   META_VERIFY_TOKEN: z.string().min(1, "META_VERIFY_TOKEN is required"),
+  APP_URL: z
+    .string()
+    .trim()
+    .url("APP_URL must be a valid URL")
+    .default("http://localhost:3000"),
 });
 
 export type Env = z.infer<typeof envSchema>;
@@ -31,8 +41,13 @@ function validateEnv(): Env {
     ENCRYPTION_KEY: process.env.ENCRYPTION_KEY,
     SESSION_SECRET: process.env.SESSION_SECRET,
     LLM_API_KEY: process.env.LLM_API_KEY,
+    META_APP_ID: process.env.META_APP_ID,
     META_APP_SECRET: process.env.META_APP_SECRET,
     META_VERIFY_TOKEN: process.env.META_VERIFY_TOKEN,
+    APP_URL:
+      process.env.APP_URL && process.env.APP_URL.trim().length > 0
+        ? process.env.APP_URL
+        : undefined,
   });
 
   if (!parsed.success) {

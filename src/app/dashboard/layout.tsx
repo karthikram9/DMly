@@ -3,10 +3,12 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 import { Suspense, type ReactNode } from "react";
 import { DashboardNav } from "@/components/dashboard-nav";
+import { ConnectInstagramControl } from "@/components/instagram/connect-instagram-control";
 import { LogoutButton } from "@/components/logout-button";
 import { db } from "@/lib/db";
 import { businesses } from "@/lib/db/schema";
 import { getSession } from "@/modules/auth/session";
+import { getConnectedInstagramStatus } from "@/modules/instagram/oauth";
 
 async function AuthenticatedShell({ children }: { children: ReactNode }) {
   const session = await getSession();
@@ -14,17 +16,21 @@ async function AuthenticatedShell({ children }: { children: ReactNode }) {
     redirect("/login");
   }
 
-  const [business] = await db
-    .select()
-    .from(businesses)
-    .where(
-      and(
-        eq(businesses.id, session.businessId),
-        eq(businesses.ownerId, session.userId)
+  const [businessRow, igStatus] = await Promise.all([
+    db
+      .select()
+      .from(businesses)
+      .where(
+        and(
+          eq(businesses.id, session.businessId),
+          eq(businesses.ownerId, session.userId)
+        )
       )
-    )
-    .limit(1);
+      .limit(1),
+    getConnectedInstagramStatus(session.businessId),
+  ]);
 
+  const business = businessRow[0];
   if (!business) {
     redirect("/login");
   }
@@ -43,16 +49,7 @@ async function AuthenticatedShell({ children }: { children: ReactNode }) {
               </span>
             </div>
 
-            <div
-              title={business.name}
-              className="inline-flex max-w-full items-center gap-2 rounded-full border border-[#D3DDD5] bg-white px-3 py-1 font-mono text-[12px] font-medium text-[#202923]"
-            >
-              <span
-                className="h-2 w-2 shrink-0 rounded-full bg-[#16794C]"
-                aria-hidden="true"
-              />
-              <span className="truncate">@{business.slug}</span>
-            </div>
+            <ConnectInstagramControl initialStatus={igStatus} />
           </div>
 
           <DashboardNav />
