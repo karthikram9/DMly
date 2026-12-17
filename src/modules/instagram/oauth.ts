@@ -71,6 +71,33 @@ const igNodeResponseSchema = z.object({
   username: z.string().min(1).optional(),
 });
 
+const businessesResponseSchema = z.object({
+  data: z
+    .array(
+      z.object({
+        id: z.string().optional(),
+        name: z.string().optional(),
+        owned_instagram_accounts: z
+          .object({
+            data: z.array(igNodeResponseSchema).default([]),
+          })
+          .optional(),
+        client_instagram_accounts: z
+          .object({
+            data: z.array(igNodeResponseSchema).default([]),
+          })
+          .optional(),
+      })
+    )
+    .default([]),
+});
+
+const igGraphMeResponseSchema = z.object({
+  user_id: z.union([z.string(), z.number()]).optional(),
+  id: z.union([z.string(), z.number()]).optional(),
+  username: z.string().min(1).optional(),
+});
+
 const metaErrorPayloadSchema = z.object({
   error: z
     .object({
@@ -228,10 +255,10 @@ export async function exchangeCodeForLongLivedToken(
   );
 
   const debugRes = await fetch(debugUrl.toString());
+  let debugJson: unknown = null;
   if (debugRes.ok) {
-    const debugParsed = debugTokenResponseSchema.safeParse(
-      await debugRes.json()
-    );
+    debugJson = await debugRes.json().catch(() => null);
+    const debugParsed = debugTokenResponseSchema.safeParse(debugJson);
     const granularScopes = debugParsed.success
       ? (debugParsed.data.data?.granular_scopes ?? [])
       : [];
@@ -271,9 +298,76 @@ export async function exchangeCodeForLongLivedToken(
         expiresIn: tokenParsed.expires_in,
       };
     }
+  } else {
+    debugJson = await debugRes.text().catch(() => null);
   }
 
-  // 4. Last-resort fallback to /me?fields=id,name
+  // 4. Check /me/businesses for owned or client Instagram Business Accounts
+  const businessesUrl = new URL(`${GRAPH_API_BASE}/me/businesses`);
+  businessesUrl.searchParams.set(
+    "fields",
+    "id,name,owned_instagram_accounts{id,username},client_instagram_accounts{id,username}"
+  );
+  businessesUrl.searchParams.set("access_token", tokenParsed.access_token);
+
+  const businessesRes = await fetch(businessesUrl.toString());
+  let businessesJson: unknown = null;
+  if (businessesRes.ok) {
+    businessesJson = await businessesRes.json().catch(() => null);
+    const businessesParsed = businessesResponseSchema.safeParse(businessesJson);
+    if (businessesParsed.success) {
+      for (const biz of businessesParsed.data.data) {
+        const igAccount =
+          biz.owned_instagram_accounts?.data[0] ??
+          biz.client_instagram_accounts?.data[0];
+        if (igAccount) {
+          return {
+            igUserId: igAccount.id,
+            username: igAccount.username ?? igAccount.id,
+            accessToken: tokenParsed.access_token,
+            expiresIn: tokenParsed.expires_in,
+          };
+        }
+      }
+    }
+  } else {
+    businessesJson = await businessesRes.text().catch(() => null);
+  }
+
+  // 5. Try graph.instagram.com/v21.0/me?fields=user_id,username
+  const igMeUrl = new URL("https://graph.instagram.com/v21.0/me");
+  igMeUrl.searchParams.set("fields", "user_id,username");
+  igMeUrl.searchParams.set("access_token", tokenParsed.access_token);
+
+  const igMeRes = await fetch(igMeUrl.toString());
+  if (igMeRes.ok) {
+    const igMeParsed = igGraphMeResponseSchema.safeParse(
+      await igMeRes.json().catch(() => null)
+    );
+    const rawId = igMeParsed.success
+      ? (igMeParsed.data.user_id ?? igMeParsed.data.id)
+      : undefined;
+    if (rawId !== undefined) {
+      const igUserId = String(rawId);
+      return {
+        igUserId,
+        username: igMeParsed.success
+          ? (igMeParsed.data.username ?? igUserId)
+          : igUserId,
+        accessToken: tokenParsed.access_token,
+        expiresIn: tokenParsed.expires_in,
+      };
+    }
+  }
+
+  console.log("[IG OAuth Debug]", {
+    accountsStatus: accountsRes.status,
+    debugStatus: debugRes.status,
+    debugData: debugJson,
+    businessesData: businessesJson,
+  });
+
+  // 6. Last-resort fallback to /me?fields=id,name
   const meUrl = new URL(`${GRAPH_API_BASE}/me`);
   meUrl.searchParams.set("fields", "id,name");
   meUrl.searchParams.set("access_token", tokenParsed.access_token);
