@@ -69,6 +69,12 @@ export async function POST(request: Request): Promise<NextResponse> {
   const events = parseInstagramWebhookEvents(payload);
   const summary = await processInstagramEvents(events, { mode: "meta" });
 
+  console.log("[IG Webhook]", {
+    eventsCount: events.length,
+    igAccountIds: events.map((e) => e.igAccountId),
+    ...summary,
+  });
+
   return NextResponse.json(
     {
       received: true,

@@ -82,7 +82,11 @@ export async function sendInstagramDM(
   );
 
   if (!response.ok) {
-    throw new Error(`Meta Graph API DM send failed with HTTP ${response.status}`);
+    const errBody = await response.text().catch(() => "");
+    console.error("[IG Send Error]", response.status, errBody);
+    throw new Error(
+      `Meta Graph API DM send failed with HTTP ${response.status}: ${errBody}`
+    );
   }
 
   const parsed = metaMessageResponseSchema.safeParse(await response.json());
