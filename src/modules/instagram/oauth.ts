@@ -373,18 +373,20 @@ export async function exchangeCodeForLongLivedToken(
     }
   }
 
-  // 5b. Try /v21.0/me/instagram_accounts?fields=id,username
-  const igAccountsUrl = new URL(`${GRAPH_API_BASE}/me/instagram_accounts`);
-  igAccountsUrl.searchParams.set("fields", "id,username");
-  igAccountsUrl.searchParams.set("access_token", tokenParsed.access_token);
+  // 5b. Try /v21.0/me/assigned_instagram_accounts?fields=id,username
+  const assignedIgUrl = new URL(
+    `${GRAPH_API_BASE}/me/assigned_instagram_accounts`
+  );
+  assignedIgUrl.searchParams.set("fields", "id,username");
+  assignedIgUrl.searchParams.set("access_token", tokenParsed.access_token);
 
-  const igAccountsRes = await fetch(igAccountsUrl.toString());
-  if (igAccountsRes.ok) {
-    const igAccountsParsed = igAccountsResponseSchema.safeParse(
-      await igAccountsRes.json().catch(() => null)
-    );
-    const firstIg = igAccountsParsed.success
-      ? igAccountsParsed.data.data[0]
+  const assignedIgRes = await fetch(assignedIgUrl.toString());
+  let assignedIgData: unknown = null;
+  if (assignedIgRes.ok) {
+    assignedIgData = await assignedIgRes.json().catch(() => null);
+    const assignedIgParsed = igAccountsResponseSchema.safeParse(assignedIgData);
+    const firstIg = assignedIgParsed.success
+      ? assignedIgParsed.data.data[0]
       : undefined;
     if (firstIg) {
       return {
@@ -394,6 +396,8 @@ export async function exchangeCodeForLongLivedToken(
         expiresIn: tokenParsed.expires_in,
       };
     }
+  } else {
+    assignedIgData = await assignedIgRes.text().catch(() => null);
   }
 
   console.log(
@@ -402,7 +406,8 @@ export async function exchangeCodeForLongLivedToken(
       scopes: debugScopes,
       granular_scopes: debugGranularScopes,
       accountsData,
-      igAccountsStatus: igAccountsRes.status,
+      assignedIgStatus: assignedIgRes.status,
+      assignedIgData,
       debugStatus: debugRes.status,
       debugData: debugJson,
       businessesData: businessesJson,
