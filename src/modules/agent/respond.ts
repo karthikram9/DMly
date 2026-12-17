@@ -21,7 +21,7 @@ const CONFIDENCE_THRESHOLD = 0.65;
 const SAFE_HANDOFF_REPLY =
   "Great question! Let me check with the team and get back to you shortly.";
 const GEMINI_GENERATE_ENDPOINT =
-  "https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent";
+  "https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent";
 
 const agentLlmOutputSchema = z.object({
   reply: z.string().trim().min(1),
