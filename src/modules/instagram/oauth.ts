@@ -239,16 +239,11 @@ export async function exchangeCodeForLongLivedToken(
     const igScope =
       granularScopes.find(
         (s) =>
-          s.scope === "instagram_manage_messages" &&
+          s.scope.includes("instagram") &&
           s.target_ids &&
           s.target_ids.length > 0
       ) ??
-      granularScopes.find(
-        (s) =>
-          s.scope === "instagram_basic" &&
-          s.target_ids &&
-          s.target_ids.length > 0
-      );
+      granularScopes.find((s) => s.target_ids && s.target_ids.length > 0);
 
     const igUserId = igScope?.target_ids?.[0];
     if (igUserId) {
@@ -291,11 +286,20 @@ export async function exchangeCodeForLongLivedToken(
     );
   }
 
-  const meParsed = meFallbackResponseSchema.parse(await meRes.json());
+  const meJson: unknown = await meRes.json();
+  const meParsed = meFallbackResponseSchema.safeParse(meJson);
+  if (!meParsed.success) {
+    const errParsed = metaErrorPayloadSchema.safeParse(meJson);
+    const detail =
+      errParsed.success && errParsed.data.error?.message
+        ? errParsed.data.error.message
+        : JSON.stringify(meJson).slice(0, 300);
+    throw new Error(`Meta Graph profile lookup failed: ${detail}`);
+  }
 
   return {
-    igUserId: meParsed.id,
-    username: meParsed.name,
+    igUserId: meParsed.data.id,
+    username: meParsed.data.name,
     accessToken: tokenParsed.access_token,
     expiresIn: tokenParsed.expires_in,
   };
