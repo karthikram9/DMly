@@ -47,10 +47,28 @@ const accountsResponseSchema = z.object({
 });
 
 const meFallbackResponseSchema = z.object({
-  user_id: z.union([z.string(), z.number()]).optional(),
-  id: z.union([z.string(), z.number()]).optional(),
+  id: z.string().min(1),
+  name: z.string().min(1),
+});
+
+const debugTokenResponseSchema = z.object({
+  data: z
+    .object({
+      granular_scopes: z
+        .array(
+          z.object({
+            scope: z.string(),
+            target_ids: z.array(z.string().min(1)).optional(),
+          })
+        )
+        .optional(),
+    })
+    .optional(),
+});
+
+const igNodeResponseSchema = z.object({
+  id: z.string().min(1),
   username: z.string().min(1).optional(),
-  name: z.string().min(1).optional(),
 });
 
 const metaErrorPayloadSchema = z.object({
@@ -201,45 +219,83 @@ export async function exchangeCodeForLongLivedToken(
     }
   }
 
-  // 3. Fallback to graph.instagram.com/v21.0/me, then graph.facebook.com/v21.0/me
-  const igMeUrl = new URL("https://graph.instagram.com/v21.0/me");
-  igMeUrl.searchParams.set("fields", "user_id,username");
-  igMeUrl.searchParams.set("access_token", tokenParsed.access_token);
-
-  const igMeRes = await fetch(igMeUrl.toString());
-  if (igMeRes.ok) {
-    const igMeParsed = meFallbackResponseSchema.safeParse(
-      await igMeRes.json().catch(() => ({}))
-    );
-    const profile = igMeParsed.success ? igMeParsed.data : {};
-    return {
-      igUserId: String(profile.user_id ?? profile.id ?? "ig_connected"),
-      username: profile.username ?? profile.name ?? "instagram_account",
-      accessToken: tokenParsed.access_token,
-      expiresIn: tokenParsed.expires_in,
-    };
-  }
-
-  const fbMeUrl = new URL(`${GRAPH_API_BASE}/me`);
-  fbMeUrl.searchParams.set("fields", "id,name");
-  fbMeUrl.searchParams.set("access_token", tokenParsed.access_token);
-
-  const fbMeRes = await fetch(fbMeUrl.toString());
-  if (!fbMeRes.ok) {
-    const detail = await extractMetaErrorDetail(fbMeRes);
-    throw new Error(
-      `Meta Graph profile lookup failed (${fbMeRes.status}): ${detail}`
-    );
-  }
-
-  const fbMeParsed = meFallbackResponseSchema.safeParse(
-    await fbMeRes.json().catch(() => ({}))
+  // 3. Fallback to /debug_token granular_scopes to extract the real IG Business Account ID
+  const debugUrl = new URL(`${GRAPH_API_BASE}/debug_token`);
+  debugUrl.searchParams.set("input_token", tokenParsed.access_token);
+  debugUrl.searchParams.set(
+    "access_token",
+    `${env.META_APP_ID}|${env.META_APP_SECRET}`
   );
-  const profile = fbMeParsed.success ? fbMeParsed.data : {};
+
+  const debugRes = await fetch(debugUrl.toString());
+  if (debugRes.ok) {
+    const debugParsed = debugTokenResponseSchema.safeParse(
+      await debugRes.json()
+    );
+    const granularScopes = debugParsed.success
+      ? (debugParsed.data.data?.granular_scopes ?? [])
+      : [];
+
+    const igScope =
+      granularScopes.find(
+        (s) =>
+          s.scope === "instagram_manage_messages" &&
+          s.target_ids &&
+          s.target_ids.length > 0
+      ) ??
+      granularScopes.find(
+        (s) =>
+          s.scope === "instagram_basic" &&
+          s.target_ids &&
+          s.target_ids.length > 0
+      );
+
+    const igUserId = igScope?.target_ids?.[0];
+    if (igUserId) {
+      let username = igUserId;
+      const igNodeUrl = new URL(
+        `${GRAPH_API_BASE}/${encodeURIComponent(igUserId)}`
+      );
+      igNodeUrl.searchParams.set("fields", "id,username");
+      igNodeUrl.searchParams.set("access_token", tokenParsed.access_token);
+
+      const igNodeRes = await fetch(igNodeUrl.toString());
+      if (igNodeRes.ok) {
+        const igNodeParsed = igNodeResponseSchema.safeParse(
+          await igNodeRes.json()
+        );
+        if (igNodeParsed.success && igNodeParsed.data.username) {
+          username = igNodeParsed.data.username;
+        }
+      }
+
+      return {
+        igUserId,
+        username,
+        accessToken: tokenParsed.access_token,
+        expiresIn: tokenParsed.expires_in,
+      };
+    }
+  }
+
+  // 4. Last-resort fallback to /me?fields=id,name
+  const meUrl = new URL(`${GRAPH_API_BASE}/me`);
+  meUrl.searchParams.set("fields", "id,name");
+  meUrl.searchParams.set("access_token", tokenParsed.access_token);
+
+  const meRes = await fetch(meUrl.toString());
+  if (!meRes.ok) {
+    const detail = await extractMetaErrorDetail(meRes);
+    throw new Error(
+      `Meta Graph profile lookup failed (${meRes.status}): ${detail}`
+    );
+  }
+
+  const meParsed = meFallbackResponseSchema.parse(await meRes.json());
 
   return {
-    igUserId: String(profile.user_id ?? profile.id ?? "ig_connected"),
-    username: profile.username ?? profile.name ?? "instagram_account",
+    igUserId: meParsed.id,
+    username: meParsed.name,
     accessToken: tokenParsed.access_token,
     expiresIn: tokenParsed.expires_in,
   };
