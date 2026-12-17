@@ -54,6 +54,7 @@ const meFallbackResponseSchema = z.object({
 const debugTokenResponseSchema = z.object({
   data: z
     .object({
+      scopes: z.array(z.string()).optional(),
       granular_scopes: z
         .array(
           z.object({
@@ -69,6 +70,10 @@ const debugTokenResponseSchema = z.object({
 const igNodeResponseSchema = z.object({
   id: z.string().min(1),
   username: z.string().min(1).optional(),
+});
+
+const igAccountsResponseSchema = z.object({
+  data: z.array(igNodeResponseSchema).default([]),
 });
 
 const businessesResponseSchema = z.object({
@@ -225,10 +230,10 @@ export async function exchangeCodeForLongLivedToken(
   accountsUrl.searchParams.set("access_token", tokenParsed.access_token);
 
   const accountsRes = await fetch(accountsUrl.toString());
+  let accountsData: unknown = null;
   if (accountsRes.ok) {
-    const accountsParsed = accountsResponseSchema.safeParse(
-      await accountsRes.json()
-    );
+    accountsData = await accountsRes.json().catch(() => null);
+    const accountsParsed = accountsResponseSchema.safeParse(accountsData);
     if (accountsParsed.success) {
       const pageWithIg = accountsParsed.data.data.find(
         (page) => page.instagram_business_account !== undefined
@@ -256,12 +261,20 @@ export async function exchangeCodeForLongLivedToken(
 
   const debugRes = await fetch(debugUrl.toString());
   let debugJson: unknown = null;
+  let debugScopes: string[] | undefined;
+  let debugGranularScopes:
+    | { scope: string; target_ids?: string[] }[]
+    | undefined;
   if (debugRes.ok) {
     debugJson = await debugRes.json().catch(() => null);
     const debugParsed = debugTokenResponseSchema.safeParse(debugJson);
-    const granularScopes = debugParsed.success
-      ? (debugParsed.data.data?.granular_scopes ?? [])
-      : [];
+    debugScopes = debugParsed.success
+      ? debugParsed.data.data?.scopes
+      : undefined;
+    debugGranularScopes = debugParsed.success
+      ? debugParsed.data.data?.granular_scopes
+      : undefined;
+    const granularScopes = debugGranularScopes ?? [];
 
     const igScope =
       granularScopes.find(
@@ -360,12 +373,41 @@ export async function exchangeCodeForLongLivedToken(
     }
   }
 
-  console.log("[IG OAuth Debug]", {
-    accountsStatus: accountsRes.status,
-    debugStatus: debugRes.status,
-    debugData: debugJson,
-    businessesData: businessesJson,
-  });
+  // 5b. Try /v21.0/me/instagram_accounts?fields=id,username
+  const igAccountsUrl = new URL(`${GRAPH_API_BASE}/me/instagram_accounts`);
+  igAccountsUrl.searchParams.set("fields", "id,username");
+  igAccountsUrl.searchParams.set("access_token", tokenParsed.access_token);
+
+  const igAccountsRes = await fetch(igAccountsUrl.toString());
+  if (igAccountsRes.ok) {
+    const igAccountsParsed = igAccountsResponseSchema.safeParse(
+      await igAccountsRes.json().catch(() => null)
+    );
+    const firstIg = igAccountsParsed.success
+      ? igAccountsParsed.data.data[0]
+      : undefined;
+    if (firstIg) {
+      return {
+        igUserId: firstIg.id,
+        username: firstIg.username ?? firstIg.id,
+        accessToken: tokenParsed.access_token,
+        expiresIn: tokenParsed.expires_in,
+      };
+    }
+  }
+
+  console.log(
+    "[IG OAuth Debug]",
+    JSON.stringify({
+      scopes: debugScopes,
+      granular_scopes: debugGranularScopes,
+      accountsData,
+      igAccountsStatus: igAccountsRes.status,
+      debugStatus: debugRes.status,
+      debugData: debugJson,
+      businessesData: businessesJson,
+    })
+  );
 
   // 6. Last-resort fallback to /me?fields=id,name
   const meUrl = new URL(`${GRAPH_API_BASE}/me`);
