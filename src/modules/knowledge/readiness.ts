@@ -33,28 +33,28 @@ export async function getKnowledgeReadiness(
     .limit(1);
 
   const tenantData = await withTenant(businessId, async (tx) => {
-    const [productRows, policyRows, chunkRows] = await Promise.all([
-      tx
-        .select({
-          id: products.id,
-          checkoutUrl: products.checkoutUrl,
-        })
-        .from(products)
-        .where(eq(products.businessId, businessId)),
-      tx
-        .select({
-          type: policies.type,
-          isActive: policies.isActive,
-        })
-        .from(policies)
-        .where(eq(policies.businessId, businessId)),
-      tx
-        .select({
-          id: knowledgeChunks.id,
-        })
-        .from(knowledgeChunks)
-        .where(eq(knowledgeChunks.businessId, businessId)),
-    ]);
+    const productRows = await tx
+      .select({
+        id: products.id,
+        checkoutUrl: products.checkoutUrl,
+      })
+      .from(products)
+      .where(eq(products.businessId, businessId));
+
+    const policyRows = await tx
+      .select({
+        type: policies.type,
+        isActive: policies.isActive,
+      })
+      .from(policies)
+      .where(eq(policies.businessId, businessId));
+
+    const chunkRows = await tx
+      .select({
+        id: knowledgeChunks.id,
+      })
+      .from(knowledgeChunks)
+      .where(eq(knowledgeChunks.businessId, businessId));
 
     return { productRows, policyRows, chunkRows };
   });

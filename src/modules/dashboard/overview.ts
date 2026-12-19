@@ -82,34 +82,34 @@ export async function getDashboardOverview(
   const [readiness, tenantStats] = await Promise.all([
     getKnowledgeReadiness(businessId),
     withTenant(businessId, async (tx) => {
-      const [convRows, escRows, productRows] = await Promise.all([
-        tx
-          .select({
-            id: conversations.id,
-            customerIgId: conversations.customerIgId,
-            customerUsername: conversations.customerUsername,
-            status: conversations.status,
-            updatedAt: conversations.updatedAt,
-          })
-          .from(conversations)
-          .where(eq(conversations.businessId, businessId))
-          .orderBy(desc(conversations.updatedAt)),
-        tx
-          .select({
-            id: escalations.id,
-            conversationId: escalations.conversationId,
-            reason: escalations.reason,
-            status: escalations.status,
-            createdAt: escalations.createdAt,
-          })
-          .from(escalations)
-          .where(eq(escalations.businessId, businessId))
-          .orderBy(desc(escalations.createdAt)),
-        tx
-          .select({ id: products.id })
-          .from(products)
-          .where(eq(products.businessId, businessId)),
-      ]);
+      const convRows = await tx
+        .select({
+          id: conversations.id,
+          customerIgId: conversations.customerIgId,
+          customerUsername: conversations.customerUsername,
+          status: conversations.status,
+          updatedAt: conversations.updatedAt,
+        })
+        .from(conversations)
+        .where(eq(conversations.businessId, businessId))
+        .orderBy(desc(conversations.updatedAt));
+
+      const escRows = await tx
+        .select({
+          id: escalations.id,
+          conversationId: escalations.conversationId,
+          reason: escalations.reason,
+          status: escalations.status,
+          createdAt: escalations.createdAt,
+        })
+        .from(escalations)
+        .where(eq(escalations.businessId, businessId))
+        .orderBy(desc(escalations.createdAt));
+
+      const productRows = await tx
+        .select({ id: products.id })
+        .from(products)
+        .where(eq(products.businessId, businessId));
 
       const latestConv = convRows[0] ?? null;
       const latestMsgs = latestConv

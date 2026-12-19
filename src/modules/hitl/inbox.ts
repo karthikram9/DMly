@@ -46,33 +46,33 @@ export async function listInboxThreads(
   filter: InboxFilter = "all"
 ): Promise<InboxThreadSummary[]> {
   return withTenant(businessId, async (tx) => {
-    const [convRows, openEscalations, recentMessages] = await Promise.all([
-      tx
-        .select()
-        .from(conversations)
-        .where(eq(conversations.businessId, businessId))
-        .orderBy(desc(conversations.updatedAt)),
-      tx
-        .select()
-        .from(escalations)
-        .where(
-          and(
-            eq(escalations.businessId, businessId),
-            eq(escalations.status, "open")
-          )
+    const convRows = await tx
+      .select()
+      .from(conversations)
+      .where(eq(conversations.businessId, businessId))
+      .orderBy(desc(conversations.updatedAt));
+
+    const openEscalations = await tx
+      .select()
+      .from(escalations)
+      .where(
+        and(
+          eq(escalations.businessId, businessId),
+          eq(escalations.status, "open")
         )
-        .orderBy(desc(escalations.createdAt)),
-      tx
-        .select({
-          conversationId: messages.conversationId,
-          content: messages.content,
-          sender: messages.sender,
-          createdAt: messages.createdAt,
-        })
-        .from(messages)
-        .where(eq(messages.businessId, businessId))
-        .orderBy(desc(messages.createdAt)),
-    ]);
+      )
+      .orderBy(desc(escalations.createdAt));
+
+    const recentMessages = await tx
+      .select({
+        conversationId: messages.conversationId,
+        content: messages.content,
+        sender: messages.sender,
+        createdAt: messages.createdAt,
+      })
+      .from(messages)
+      .where(eq(messages.businessId, businessId))
+      .orderBy(desc(messages.createdAt));
 
     const openEscalationByConv = new Map<string, string>();
     for (const esc of openEscalations) {
@@ -156,28 +156,27 @@ export async function getInboxThreadDetail(
       return null;
     }
 
-    const [threadMessages, threadEscalations] = await Promise.all([
-      tx
-        .select()
-        .from(messages)
-        .where(
-          and(
-            eq(messages.conversationId, conversation.id),
-            eq(messages.businessId, businessId)
-          )
+    const threadMessages = await tx
+      .select()
+      .from(messages)
+      .where(
+        and(
+          eq(messages.conversationId, conversation.id),
+          eq(messages.businessId, businessId)
         )
-        .orderBy(asc(messages.createdAt)),
-      tx
-        .select()
-        .from(escalations)
-        .where(
-          and(
-            eq(escalations.conversationId, conversation.id),
-            eq(escalations.businessId, businessId)
-          )
+      )
+      .orderBy(asc(messages.createdAt));
+
+    const threadEscalations = await tx
+      .select()
+      .from(escalations)
+      .where(
+        and(
+          eq(escalations.conversationId, conversation.id),
+          eq(escalations.businessId, businessId)
         )
-        .orderBy(desc(escalations.createdAt)),
-    ]);
+      )
+      .orderBy(desc(escalations.createdAt));
 
     return {
       conversation,
