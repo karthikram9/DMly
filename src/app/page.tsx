@@ -1,4 +1,117 @@
 import Link from "next/link";
+import { Suspense } from "react";
+import { getSession } from "@/modules/auth/session";
+
+async function HeaderAuthActions() {
+  const session = await getSession();
+
+  if (session) {
+    return (
+      <div className="flex items-center gap-3">
+        <span className="hidden font-mono text-[12px] text-[#566158] sm:inline">
+          {session.email}
+        </span>
+        <Link
+          href="/dashboard"
+          className="inline-flex items-center justify-center whitespace-nowrap rounded-[10px] border border-[#16794C] bg-[#16794C] px-4 py-2 text-[14px] font-medium text-white transition-opacity duration-100 hover:opacity-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#16794C]"
+        >
+          Go to Dashboard
+        </Link>
+      </div>
+    );
+  }
+
+  return (
+    <div className="flex items-center gap-2">
+      <Link
+        href="/login"
+        className="hidden items-center justify-center rounded-[10px] px-4 py-2 text-[14px] font-medium text-[#202923] transition-colors duration-100 hover:bg-[#EEF2EB] sm:inline-flex"
+      >
+        Sign in
+      </Link>
+      <Link
+        href="/signup"
+        className="inline-flex items-center justify-center whitespace-nowrap rounded-[10px] border border-[#16794C] bg-[#16794C] px-4 py-2 text-[14px] font-medium text-white transition-opacity duration-100 hover:opacity-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#16794C]"
+      >
+        Get Started
+      </Link>
+    </div>
+  );
+}
+
+async function HeroPrimaryCta() {
+  const session = await getSession();
+  const href = session ? "/dashboard" : "/signup";
+  const label = session ? "Go to Dashboard" : "Get Started";
+
+  return (
+    <Link
+      href={href}
+      className="inline-flex items-center justify-center gap-2 rounded-[10px] border border-[#16794C] bg-[#16794C] px-6 py-2.5 text-[14px] font-medium text-white transition-opacity duration-100 hover:opacity-95"
+    >
+      <span>{label}</span>
+      <svg
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="2"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+        className="h-4 w-4"
+        aria-hidden="true"
+      >
+        <path d="M5 12h14" />
+        <path d="m12 5 7 7-7 7" />
+      </svg>
+    </Link>
+  );
+}
+
+async function PreviewCta() {
+  const session = await getSession();
+  return (
+    <Link
+      href={session ? "/dashboard/simulator" : "/signup"}
+      className="inline-flex items-center justify-center rounded-[10px] border border-[#D3DDD5] bg-white px-4 py-2 text-[14px] font-medium text-[#202923] transition-colors duration-100 hover:bg-[#EEF2EB]"
+    >
+      {session ? "Open Simulator" : "Create workspace"}
+    </Link>
+  );
+}
+
+async function FinalCtaActions() {
+  const session = await getSession();
+
+  if (session) {
+    return (
+      <div className="flex shrink-0 flex-wrap items-center gap-2">
+        <Link
+          href="/dashboard"
+          className="inline-flex items-center justify-center rounded-[10px] bg-white px-6 py-2.5 text-[14px] font-medium text-[#16794C] transition-opacity duration-100 hover:opacity-95"
+        >
+          Go to Dashboard
+        </Link>
+      </div>
+    );
+  }
+
+  return (
+    <div className="flex shrink-0 flex-wrap items-center gap-2">
+      <Link
+        href="/signup"
+        className="inline-flex items-center justify-center rounded-[10px] bg-white px-6 py-2.5 text-[14px] font-medium text-[#16794C] transition-opacity duration-100 hover:opacity-95"
+      >
+        Get Started
+      </Link>
+      <Link
+        href="/login"
+        className="inline-flex items-center justify-center rounded-[10px] border border-white bg-transparent px-6 py-2.5 text-[14px] font-medium text-white transition-opacity duration-100 hover:opacity-90"
+      >
+        Sign in
+      </Link>
+    </div>
+  );
+}
 
 export default function Home() {
   return (
@@ -56,20 +169,26 @@ export default function Home() {
             </a>
           </nav>
 
-          <div className="flex items-center gap-2">
-            <Link
-              href="/login"
-              className="hidden items-center justify-center rounded-[10px] px-4 py-2 text-[14px] font-medium text-[#202923] transition-colors duration-100 hover:bg-[#EEF2EB] sm:inline-flex"
-            >
-              Sign in
-            </Link>
-            <Link
-              href="/signup"
-              className="inline-flex items-center justify-center whitespace-nowrap rounded-[10px] border border-[#16794C] bg-[#16794C] px-4 py-2 text-[14px] font-medium text-white transition-opacity duration-100 hover:opacity-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#16794C]"
-            >
-              Get Started
-            </Link>
-          </div>
+          <Suspense
+            fallback={
+              <div className="flex items-center gap-2">
+                <Link
+                  href="/login"
+                  className="hidden items-center justify-center rounded-[10px] px-4 py-2 text-[14px] font-medium text-[#202923] transition-colors duration-100 hover:bg-[#EEF2EB] sm:inline-flex"
+                >
+                  Sign in
+                </Link>
+                <Link
+                  href="/signup"
+                  className="inline-flex items-center justify-center whitespace-nowrap rounded-[10px] border border-[#16794C] bg-[#16794C] px-4 py-2 text-[14px] font-medium text-white transition-opacity duration-100 hover:opacity-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#16794C]"
+                >
+                  Get Started
+                </Link>
+              </div>
+            }
+          >
+            <HeaderAuthActions />
+          </Suspense>
         </div>
       </header>
 
@@ -95,25 +214,18 @@ export default function Home() {
             </p>
 
             <div className="flex flex-wrap items-center justify-center gap-2 pt-1">
-              <Link
-                href="/signup"
-                className="inline-flex items-center justify-center gap-2 rounded-[10px] border border-[#16794C] bg-[#16794C] px-6 py-2.5 text-[14px] font-medium text-white transition-opacity duration-100 hover:opacity-95"
+              <Suspense
+                fallback={
+                  <Link
+                    href="/signup"
+                    className="inline-flex items-center justify-center gap-2 rounded-[10px] border border-[#16794C] bg-[#16794C] px-6 py-2.5 text-[14px] font-medium text-white transition-opacity duration-100 hover:opacity-95"
+                  >
+                    <span>Get Started</span>
+                  </Link>
+                }
               >
-                <span>Get Started</span>
-                <svg
-                  viewBox="0 0 24 24"
-                  fill="none"
-                  stroke="currentColor"
-                  strokeWidth="2"
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                  className="h-4 w-4"
-                  aria-hidden="true"
-                >
-                  <path d="M5 12h14" />
-                  <path d="m12 5 7 7-7 7" />
-                </svg>
-              </Link>
+                <HeroPrimaryCta />
+              </Suspense>
 
               <a
                 href="#live-preview"
@@ -652,12 +764,18 @@ export default function Home() {
                   <span className="text-[13px] text-[#566158]">
                     Try this exact flow in the built-in IG Simulator
                   </span>
-                  <Link
-                    href="/signup"
-                    className="inline-flex items-center justify-center rounded-[10px] border border-[#D3DDD5] bg-white px-4 py-2 text-[14px] font-medium text-[#202923] transition-colors duration-100 hover:bg-[#EEF2EB]"
+                  <Suspense
+                    fallback={
+                      <Link
+                        href="/signup"
+                        className="inline-flex items-center justify-center rounded-[10px] border border-[#D3DDD5] bg-white px-4 py-2 text-[14px] font-medium text-[#202923] transition-colors duration-100 hover:bg-[#EEF2EB]"
+                      >
+                        Create workspace
+                      </Link>
+                    }
                   >
-                    Create workspace
-                  </Link>
+                    <PreviewCta />
+                  </Suspense>
                 </div>
               </article>
             </div>
@@ -754,20 +872,26 @@ export default function Home() {
                 live IG Simulator in minutes.
               </p>
             </div>
-            <div className="flex shrink-0 flex-wrap items-center gap-2">
-              <Link
-                href="/signup"
-                className="inline-flex items-center justify-center rounded-[10px] bg-white px-6 py-2.5 text-[14px] font-medium text-[#16794C] transition-opacity duration-100 hover:opacity-95"
-              >
-                Get Started
-              </Link>
-              <Link
-                href="/login"
-                className="inline-flex items-center justify-center rounded-[10px] border border-white bg-transparent px-6 py-2.5 text-[14px] font-medium text-white transition-opacity duration-100 hover:opacity-90"
-              >
-                Sign in
-              </Link>
-            </div>
+            <Suspense
+              fallback={
+                <div className="flex shrink-0 flex-wrap items-center gap-2">
+                  <Link
+                    href="/signup"
+                    className="inline-flex items-center justify-center rounded-[10px] bg-white px-6 py-2.5 text-[14px] font-medium text-[#16794C] transition-opacity duration-100 hover:opacity-95"
+                  >
+                    Get Started
+                  </Link>
+                  <Link
+                    href="/login"
+                    className="inline-flex items-center justify-center rounded-[10px] border border-white bg-transparent px-6 py-2.5 text-[14px] font-medium text-white transition-opacity duration-100 hover:opacity-90"
+                  >
+                    Sign in
+                  </Link>
+                </div>
+              }
+            >
+              <FinalCtaActions />
+            </Suspense>
           </div>
         </section>
       </main>
