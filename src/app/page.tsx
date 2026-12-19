@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { Suspense } from "react";
+import { SplashScreen } from "@/components/splash-screen";
 import { getSession } from "@/modules/auth/session";
 
 async function HeaderAuthActions() {
@@ -116,6 +117,7 @@ async function FinalCtaActions() {
 export default function Home() {
   return (
     <div className="min-h-screen flex flex-col bg-[#F3F7F4] text-[#202923] font-sans antialiased">
+      <SplashScreen />
       {/* Top Site Navigation */}
       <header className="sticky top-0 z-30 border-b border-[#D3DDD5] bg-white">
         <div className="mx-auto flex h-16 max-w-7xl items-center justify-between gap-4 px-6 lg:px-8">
