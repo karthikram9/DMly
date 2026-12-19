@@ -4,12 +4,17 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState, type FormEvent } from "react";
 import { AuthSplitShell } from "@/components/auth/auth-split-shell";
+import { GoogleAuthButton } from "@/components/auth/google-auth-button";
 
 interface ErrorResponse {
   error?: string;
 }
 
-export function LoginForm() {
+interface LoginFormProps {
+  initialError?: string | null;
+}
+
+export function LoginForm({ initialError = null }: LoginFormProps) {
   const router = useRouter();
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -54,7 +59,9 @@ export function LoginForm() {
         </p>
       </div>
 
-      <form onSubmit={(e) => void handleSubmit(e)} className="space-y-4">
+      <GoogleAuthButton />
+
+      <form onSubmit={(e) => void handleSubmit(e)} className="mt-4 space-y-4">
         <div className="space-y-1.5">
           <label
             htmlFor="email"
@@ -91,9 +98,9 @@ export function LoginForm() {
           />
         </div>
 
-        {error && (
+        {(error ?? initialError) && (
           <p className="rounded-[10px] bg-[#FFEDEA] px-3.5 py-2.5 text-[13px] text-[#BA1A1A]">
-            {error}
+            {error ?? initialError}
           </p>
         )}
 
