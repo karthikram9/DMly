@@ -149,12 +149,12 @@ export function QuickImportPanel() {
   }
 
   return (
-    <section className="space-y-4 rounded-xl border border-zinc-200 bg-white p-6 shadow-sm dark:border-zinc-800 dark:bg-zinc-900">
-      <div className="border-b border-zinc-100 pb-4 dark:border-zinc-800">
-        <h2 className="text-lg font-semibold text-zinc-900 dark:text-zinc-50">
+    <section className="space-y-4 rounded-2xl border border-[#DCE5DD] bg-white p-6 shadow-sm">
+      <div className="border-b border-[#DCE5DD] pb-4">
+        <h2 className="text-lg font-semibold text-[#17221B]">
           Quick Import with AI
         </h2>
-        <p className="mt-1 text-sm text-zinc-600 dark:text-zinc-400">
+        <p className="mt-1 text-sm text-[#5A6B60]">
           Paste your Instagram bio, WhatsApp catalog, menu, or website copy to
           extract products, policies, and FAQs for review.
         </p>
@@ -163,7 +163,7 @@ export function QuickImportPanel() {
       <div className="space-y-2">
         <label
           htmlFor="quick-import-text"
-          className="block text-sm font-medium text-zinc-700 dark:text-zinc-300"
+          className="block text-sm font-medium text-[#17221B]"
         >
           Raw Business Text
         </label>
@@ -173,7 +173,7 @@ export function QuickImportPanel() {
           value={rawText}
           onChange={(e) => setRawText(e.target.value)}
           placeholder="Grandma's Mango Pickle - ₹299 (250g, 500g). Raw mango, cold-pressed mustard oil. Free shipping above ₹499, ₹60 below. FAQ: Unopened jars last 6 months."
-          className="w-full rounded-lg border border-zinc-300 bg-white px-3 py-2 text-sm text-zinc-900 outline-none focus:border-zinc-900 dark:border-zinc-700 dark:bg-zinc-950 dark:text-zinc-100 dark:focus:border-zinc-400"
+          className="w-full rounded-xl border border-[#DCE5DD] bg-[#F9FBF9] px-3 py-2 text-sm text-[#17221B] placeholder:text-[#7A8C80] focus:border-[#16794C] focus:ring-2 focus:ring-[#16794C]/15 focus:outline-none"
         />
       </div>
 
@@ -182,7 +182,7 @@ export function QuickImportPanel() {
           type="button"
           disabled={extracting || rawText.trim().length < 10}
           onClick={() => void handleExtract()}
-          className="rounded-lg bg-zinc-900 px-4 py-2 text-sm font-medium text-white transition-colors hover:bg-zinc-800 disabled:opacity-50 dark:bg-zinc-100 dark:text-zinc-900 dark:hover:bg-zinc-200"
+          className="rounded-xl bg-[#16794C] px-4 py-2 text-sm font-medium text-white transition-colors hover:bg-[#12623D] disabled:opacity-50"
         >
           {extracting ? "Extracting..." : "Extract with AI"}
         </button>
@@ -191,10 +191,10 @@ export function QuickImportPanel() {
       {feedback && (
         <div
           role="status"
-          className={`rounded-lg px-4 py-3 text-sm ${
+          className={`rounded-xl px-4 py-3 text-sm ${
             feedback.type === "success"
-              ? "bg-emerald-50 text-emerald-800 dark:bg-emerald-950/50 dark:text-emerald-300"
-              : "bg-rose-50 text-rose-700 dark:bg-rose-950/50 dark:text-rose-300"
+              ? "border border-[#BFE2CE] bg-[#E8F5EE] text-[#12623D]"
+              : "border border-[#F2C9C5] bg-[#FDF1F0] text-[#B42318]"
           }`}
         >
           {feedback.text}
@@ -202,15 +202,15 @@ export function QuickImportPanel() {
       )}
 
       {preview && (
-        <div className="space-y-5 border-t border-zinc-200 pt-5 dark:border-zinc-800">
+        <div className="space-y-5 border-t border-[#DCE5DD] pt-5">
           <div className="flex items-center justify-between">
-            <h3 className="text-sm font-semibold text-zinc-900 dark:text-zinc-50">
+            <h3 className="text-sm font-semibold text-[#17221B]">
               Review Extracted Items
             </h3>
             <button
               type="button"
               onClick={() => setPreview(null)}
-              className="text-xs text-zinc-500 hover:text-zinc-800 dark:text-zinc-400 dark:hover:text-zinc-200"
+              className="text-xs font-medium text-[#5A6B60] hover:text-[#17221B]"
             >
               Discard Preview
             </button>
@@ -218,13 +218,13 @@ export function QuickImportPanel() {
 
           {preview.products.length > 0 && (
             <div className="space-y-2">
-              <p className="text-xs font-semibold uppercase tracking-wider text-zinc-500 dark:text-zinc-400">
+              <p className="text-xs font-semibold uppercase tracking-wider text-[#5A6B60]">
                 Products ({preview.products.length})
               </p>
               {preview.products.map((product, index) => (
                 <div
                   key={`preview-prod-${index}`}
-                  className="flex flex-col gap-2 rounded-lg border border-zinc-200 p-3 sm:flex-row sm:items-center dark:border-zinc-700"
+                  className="flex flex-col gap-2 rounded-xl border border-[#DCE5DD] bg-[#F9FBF9] p-3 sm:flex-row sm:items-center"
                 >
                   <input
                     type="checkbox"
@@ -243,7 +243,7 @@ export function QuickImportPanel() {
                           : null
                       )
                     }
-                    className="h-4 w-4 accent-zinc-900 dark:accent-zinc-100"
+                    className="h-4 w-4 accent-[#16794C]"
                   />
                   <input
                     type="text"
@@ -262,9 +262,9 @@ export function QuickImportPanel() {
                           : null
                       )
                     }
-                    className="flex-1 rounded border border-zinc-200 bg-transparent px-2 py-1 text-sm dark:border-zinc-700"
+                    className="flex-1 rounded-lg border border-[#DCE5DD] bg-white px-2.5 py-1 text-sm text-[#17221B] focus:border-[#16794C] focus:outline-none"
                   />
-                  <span className="font-mono text-xs text-zinc-600 dark:text-zinc-400">
+                  <span className="font-mono text-xs text-[#5A6B60]">
                     {product.currency} {(product.priceCents / 100).toFixed(2)}
                   </span>
                 </div>
@@ -274,13 +274,13 @@ export function QuickImportPanel() {
 
           {preview.policies.length > 0 && (
             <div className="space-y-2">
-              <p className="text-xs font-semibold uppercase tracking-wider text-zinc-500 dark:text-zinc-400">
+              <p className="text-xs font-semibold uppercase tracking-wider text-[#5A6B60]">
                 Policies ({preview.policies.length})
               </p>
               {preview.policies.map((policy, index) => (
                 <div
                   key={`preview-pol-${index}`}
-                  className="flex items-start gap-2 rounded-lg border border-zinc-200 p-3 dark:border-zinc-700"
+                  className="flex items-start gap-2 rounded-xl border border-[#DCE5DD] bg-[#F9FBF9] p-3"
                 >
                   <input
                     type="checkbox"
@@ -299,11 +299,11 @@ export function QuickImportPanel() {
                           : null
                       )
                     }
-                    className="mt-1 h-4 w-4 accent-zinc-900 dark:accent-zinc-100"
+                    className="mt-1 h-4 w-4 accent-[#16794C]"
                   />
                   <div className="flex-1 space-y-1">
                     <div className="flex items-center gap-2">
-                      <span className="rounded bg-zinc-100 px-2 py-0.5 text-xs font-medium uppercase dark:bg-zinc-800">
+                      <span className="rounded-md border border-[#DCE5DD] bg-[#F1F5F2] px-2 py-0.5 text-xs font-medium uppercase text-[#5A6B60]">
                         {policy.type}
                       </span>
                       <input
@@ -323,7 +323,7 @@ export function QuickImportPanel() {
                               : null
                           )
                         }
-                        className="flex-1 rounded border border-zinc-200 bg-transparent px-2 py-1 text-sm dark:border-zinc-700"
+                        className="flex-1 rounded-lg border border-[#DCE5DD] bg-white px-2.5 py-1 text-sm text-[#17221B] focus:border-[#16794C] focus:outline-none"
                       />
                     </div>
                     <textarea
@@ -343,7 +343,7 @@ export function QuickImportPanel() {
                             : null
                         )
                       }
-                      className="w-full rounded border border-zinc-200 bg-transparent px-2 py-1 text-xs dark:border-zinc-700"
+                      className="w-full rounded-lg border border-[#DCE5DD] bg-white px-2.5 py-1 text-xs text-[#17221B] focus:border-[#16794C] focus:outline-none"
                     />
                   </div>
                 </div>
@@ -353,13 +353,13 @@ export function QuickImportPanel() {
 
           {preview.faqs.length > 0 && (
             <div className="space-y-2">
-              <p className="text-xs font-semibold uppercase tracking-wider text-zinc-500 dark:text-zinc-400">
+              <p className="text-xs font-semibold uppercase tracking-wider text-[#5A6B60]">
                 FAQs ({preview.faqs.length})
               </p>
               {preview.faqs.map((faq, index) => (
                 <div
                   key={`preview-faq-${index}`}
-                  className="flex items-start gap-2 rounded-lg border border-zinc-200 p-3 dark:border-zinc-700"
+                  className="flex items-start gap-2 rounded-xl border border-[#DCE5DD] bg-[#F9FBF9] p-3"
                 >
                   <input
                     type="checkbox"
@@ -378,7 +378,7 @@ export function QuickImportPanel() {
                           : null
                       )
                     }
-                    className="mt-1 h-4 w-4 accent-zinc-900 dark:accent-zinc-100"
+                    className="mt-1 h-4 w-4 accent-[#16794C]"
                   />
                   <div className="flex-1 space-y-1">
                     <input
@@ -398,7 +398,7 @@ export function QuickImportPanel() {
                             : null
                         )
                       }
-                      className="w-full rounded border border-zinc-200 bg-transparent px-2 py-1 text-sm dark:border-zinc-700"
+                      className="w-full rounded-lg border border-[#DCE5DD] bg-white px-2.5 py-1 text-sm text-[#17221B] focus:border-[#16794C] focus:outline-none"
                     />
                     <textarea
                       rows={2}
@@ -417,7 +417,7 @@ export function QuickImportPanel() {
                             : null
                         )
                       }
-                      className="w-full rounded border border-zinc-200 bg-transparent px-2 py-1 text-xs dark:border-zinc-700"
+                      className="w-full rounded-lg border border-[#DCE5DD] bg-white px-2.5 py-1 text-xs text-[#17221B] focus:border-[#16794C] focus:outline-none"
                     />
                   </div>
                 </div>
@@ -430,7 +430,7 @@ export function QuickImportPanel() {
               type="button"
               disabled={committing}
               onClick={() => void handleCommit()}
-              className="rounded-lg bg-emerald-600 px-5 py-2.5 text-sm font-medium text-white transition-colors hover:bg-emerald-700 disabled:opacity-50"
+              className="rounded-xl bg-[#16794C] px-5 py-2.5 text-sm font-medium text-white transition-colors hover:bg-[#12623D] disabled:opacity-50"
             >
               {committing ? "Importing..." : "Import Selected"}
             </button>

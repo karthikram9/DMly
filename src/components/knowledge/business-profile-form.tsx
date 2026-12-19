@@ -106,26 +106,26 @@ export function BusinessProfileForm({
   return (
     <form
       onSubmit={(e) => void handleSubmit(e)}
-      className="space-y-6 rounded-xl border border-zinc-200 bg-white p-6 shadow-sm dark:border-zinc-800 dark:bg-zinc-900"
+      className="space-y-6 rounded-2xl border border-[#DCE5DD] bg-white p-6 shadow-sm"
     >
-      <div className="flex flex-col gap-4 border-b border-zinc-100 pb-5 sm:flex-row sm:items-center sm:justify-between dark:border-zinc-800">
+      <div className="flex flex-col gap-4 border-b border-[#DCE5DD] pb-5 sm:flex-row sm:items-center sm:justify-between">
         <div>
-          <h2 className="text-lg font-semibold text-zinc-900 dark:text-zinc-50">
+          <h2 className="text-lg font-semibold text-[#17221B]">
             Brand &amp; AI Agent Settings
           </h2>
-          <p className="mt-1 text-sm text-zinc-600 dark:text-zinc-400">
+          <p className="mt-1 text-sm text-[#5A6B60]">
             Configure how DMly represents your brand and when the AI replies.
           </p>
         </div>
 
-        <label className="flex cursor-pointer items-center gap-3 self-start rounded-lg border border-zinc-200 bg-zinc-50 px-3.5 py-2 dark:border-zinc-700 dark:bg-zinc-950">
+        <label className="flex cursor-pointer items-center gap-3 self-start rounded-xl border border-[#DCE5DD] bg-[#F9FBF9] px-3.5 py-2">
           <input
             type="checkbox"
             checked={aiEnabled}
             onChange={(e) => setAiEnabled(e.target.checked)}
-            className="h-4 w-4 rounded border-zinc-300 text-zinc-900 accent-zinc-900 dark:accent-zinc-100"
+            className="h-4 w-4 rounded border-[#DCE5DD] accent-[#16794C]"
           />
-          <span className="text-sm font-medium text-zinc-800 dark:text-zinc-200">
+          <span className="text-sm font-medium text-[#17221B]">
             AI Agent {aiEnabled ? "Enabled" : "Paused"}
           </span>
         </label>
@@ -135,7 +135,7 @@ export function BusinessProfileForm({
         <div className="space-y-1.5">
           <label
             htmlFor="business-name"
-            className="block text-sm font-medium text-zinc-700 dark:text-zinc-300"
+            className="block text-sm font-medium text-[#17221B]"
           >
             Business Name
           </label>
@@ -148,14 +148,14 @@ export function BusinessProfileForm({
             value={name}
             onChange={(e) => setName(e.target.value)}
             placeholder="Glow Botanics"
-            className="w-full rounded-lg border border-zinc-300 bg-white px-3 py-2 text-sm text-zinc-900 outline-none focus:border-zinc-900 dark:border-zinc-700 dark:bg-zinc-950 dark:text-zinc-100 dark:focus:border-zinc-400"
+            className="w-full rounded-xl border border-[#DCE5DD] bg-[#F9FBF9] px-3 py-2 text-sm text-[#17221B] placeholder:text-[#7A8C80] focus:border-[#16794C] focus:ring-2 focus:ring-[#16794C]/15 focus:outline-none"
           />
         </div>
 
         <div className="space-y-1.5">
           <label
             htmlFor="tone-of-voice"
-            className="block text-sm font-medium text-zinc-700 dark:text-zinc-300"
+            className="block text-sm font-medium text-[#17221B]"
           >
             Tone of Voice
           </label>
@@ -163,7 +163,7 @@ export function BusinessProfileForm({
             id="tone-of-voice"
             value={toneOfVoice}
             onChange={(e) => setToneOfVoice(normalizeTone(e.target.value))}
-            className="w-full rounded-lg border border-zinc-300 bg-white px-3 py-2 text-sm capitalize text-zinc-900 outline-none focus:border-zinc-900 dark:border-zinc-700 dark:bg-zinc-950 dark:text-zinc-100 dark:focus:border-zinc-400"
+            className="w-full rounded-xl border border-[#DCE5DD] bg-[#F9FBF9] px-3 py-2 text-sm capitalize text-[#17221B] focus:border-[#16794C] focus:ring-2 focus:ring-[#16794C]/15 focus:outline-none"
           >
             {TONE_OF_VOICE_OPTIONS.map((tone) => (
               <option key={tone} value={tone} className="capitalize">
@@ -177,7 +177,7 @@ export function BusinessProfileForm({
       <div className="space-y-1.5">
         <label
           htmlFor="brand-description"
-          className="block text-sm font-medium text-zinc-700 dark:text-zinc-300"
+          className="block text-sm font-medium text-[#17221B]"
         >
           Brand Description
         </label>
@@ -188,9 +188,9 @@ export function BusinessProfileForm({
           value={brandDescription}
           onChange={(e) => setBrandDescription(e.target.value)}
           placeholder="Homemade small-batch mango & garlic pickles crafted with cold-pressed mustard oil. Ships pan-India in 3-5 business days."
-          className="w-full rounded-lg border border-zinc-300 bg-white px-3 py-2 text-sm text-zinc-900 outline-none focus:border-zinc-900 dark:border-zinc-700 dark:bg-zinc-950 dark:text-zinc-100 dark:focus:border-zinc-400"
+          className="w-full rounded-xl border border-[#DCE5DD] bg-[#F9FBF9] px-3 py-2 text-sm text-[#17221B] placeholder:text-[#7A8C80] focus:border-[#16794C] focus:ring-2 focus:ring-[#16794C]/15 focus:outline-none"
         />
-        <p className="text-xs text-zinc-500 dark:text-zinc-400">
+        <p className="text-xs text-[#5A6B60]">
           {brandDescription.length}/2000 characters
         </p>
       </div>
@@ -198,7 +198,7 @@ export function BusinessProfileForm({
       <div className="space-y-1.5">
         <label
           htmlFor="business-location"
-          className="block text-sm font-medium text-zinc-700 dark:text-zinc-300"
+          className="block text-sm font-medium text-[#17221B]"
         >
           Business Location
         </label>
@@ -209,7 +209,7 @@ export function BusinessProfileForm({
           value={location}
           onChange={(e) => setLocation(e.target.value)}
           placeholder="Hyderabad, Telangana, India (pickup available)"
-          className="w-full rounded-lg border border-zinc-300 bg-white px-3 py-2 text-sm text-zinc-900 outline-none focus:border-zinc-900 dark:border-zinc-700 dark:bg-zinc-950 dark:text-zinc-100 dark:focus:border-zinc-400"
+          className="w-full rounded-xl border border-[#DCE5DD] bg-[#F9FBF9] px-3 py-2 text-sm text-[#17221B] placeholder:text-[#7A8C80] focus:border-[#16794C] focus:ring-2 focus:ring-[#16794C]/15 focus:outline-none"
         />
       </div>
 
@@ -217,7 +217,7 @@ export function BusinessProfileForm({
         <div className="space-y-1.5">
           <label
             htmlFor="primary-cta-url"
-            className="block text-sm font-medium text-zinc-700 dark:text-zinc-300"
+            className="block text-sm font-medium text-[#17221B]"
           >
             Primary CTA / Checkout URL
           </label>
@@ -227,14 +227,14 @@ export function BusinessProfileForm({
             value={primaryCtaUrl}
             onChange={(e) => setPrimaryCtaUrl(e.target.value)}
             placeholder="https://yourbrand.com/shop"
-            className="w-full rounded-lg border border-zinc-300 bg-white px-3 py-2 text-sm text-zinc-900 outline-none focus:border-zinc-900 dark:border-zinc-700 dark:bg-zinc-950 dark:text-zinc-100 dark:focus:border-zinc-400"
+            className="w-full rounded-xl border border-[#DCE5DD] bg-[#F9FBF9] px-3 py-2 text-sm text-[#17221B] placeholder:text-[#7A8C80] focus:border-[#16794C] focus:ring-2 focus:ring-[#16794C]/15 focus:outline-none"
           />
         </div>
 
         <div className="space-y-1.5">
           <label
             htmlFor="escalation-contact"
-            className="block text-sm font-medium text-zinc-700 dark:text-zinc-300"
+            className="block text-sm font-medium text-[#17221B]"
           >
             Escalation Contact
           </label>
@@ -245,7 +245,7 @@ export function BusinessProfileForm({
             value={escalationContact}
             onChange={(e) => setEscalationContact(e.target.value)}
             placeholder="WhatsApp +91 98765 43210 or support@brand.com"
-            className="w-full rounded-lg border border-zinc-300 bg-white px-3 py-2 text-sm text-zinc-900 outline-none focus:border-zinc-900 dark:border-zinc-700 dark:bg-zinc-950 dark:text-zinc-100 dark:focus:border-zinc-400"
+            className="w-full rounded-xl border border-[#DCE5DD] bg-[#F9FBF9] px-3 py-2 text-sm text-[#17221B] placeholder:text-[#7A8C80] focus:border-[#16794C] focus:ring-2 focus:ring-[#16794C]/15 focus:outline-none"
           />
         </div>
       </div>
@@ -253,10 +253,10 @@ export function BusinessProfileForm({
       {statusMessage && (
         <div
           role="status"
-          className={`rounded-lg px-4 py-3 text-sm ${
+          className={`rounded-xl px-4 py-3 text-sm ${
             statusMessage.type === "success"
-              ? "bg-emerald-50 text-emerald-800 dark:bg-emerald-950/50 dark:text-emerald-300"
-              : "bg-rose-50 text-rose-700 dark:bg-rose-950/50 dark:text-rose-300"
+              ? "border border-[#BFE2CE] bg-[#E8F5EE] text-[#12623D]"
+              : "border border-[#F2C9C5] bg-[#FDF1F0] text-[#B42318]"
           }`}
         >
           {statusMessage.text}
@@ -267,7 +267,7 @@ export function BusinessProfileForm({
         <button
           type="submit"
           disabled={saving}
-          className="rounded-lg bg-zinc-900 px-5 py-2.5 text-sm font-medium text-white transition-colors hover:bg-zinc-800 disabled:opacity-50 dark:bg-zinc-100 dark:text-zinc-900 dark:hover:bg-zinc-200"
+          className="rounded-xl bg-[#16794C] px-5 py-2.5 text-sm font-medium text-white transition-colors hover:bg-[#12623D] disabled:opacity-50"
         >
           {saving ? "Saving..." : "Save Settings"}
         </button>

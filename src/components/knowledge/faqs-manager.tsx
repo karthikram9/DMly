@@ -39,7 +39,7 @@ const SOURCE_TYPE_META: Record<
     contentPlaceholder:
       "Unopened jars stay fresh for 6 months at room temperature. Once opened, refrigerate or use a dry spoon and consume within 3 months.",
     badgeClass:
-      "bg-emerald-50 text-emerald-700 dark:bg-emerald-950/60 dark:text-emerald-300",
+      "border border-[#BFE2CE] bg-[#E8F5EE] text-[#16794C]",
   },
   brand: {
     label: "Brand Info",
@@ -47,7 +47,7 @@ const SOURCE_TYPE_META: Record<
     contentPlaceholder:
       "Every batch is sun-cured on our terrace in small quantities using heirloom raw mangoes and cold-pressed mustard oil.",
     badgeClass:
-      "bg-indigo-50 text-indigo-700 dark:bg-indigo-950/60 dark:text-indigo-300",
+      "border border-[#DCE5DD] bg-[#F1F5F2] text-[#5A6B60]",
   },
 };
 
@@ -153,13 +153,13 @@ export function FaqsManager({ initialChunks }: FaqsManagerProps) {
     <div className="space-y-6">
       <form
         onSubmit={(e) => void handleSubmit(e)}
-        className="space-y-5 rounded-xl border border-zinc-200 bg-white p-6 shadow-sm dark:border-zinc-800 dark:bg-zinc-900"
+        className="space-y-5 rounded-2xl border border-[#DCE5DD] bg-white p-6 shadow-sm"
       >
-        <div className="border-b border-zinc-100 pb-4 dark:border-zinc-800">
-          <h2 className="text-lg font-semibold text-zinc-900 dark:text-zinc-50">
+        <div className="border-b border-[#DCE5DD] pb-4">
+          <h2 className="text-lg font-semibold text-[#17221B]">
             Add FAQ or Brand Knowledge
           </h2>
-          <p className="mt-1 text-sm text-zinc-600 dark:text-zinc-400">
+          <p className="mt-1 text-sm text-[#5A6B60]">
             Content is automatically chunked and embedded into your tenant
             pgvector index for semantic retrieval.
           </p>
@@ -169,7 +169,7 @@ export function FaqsManager({ initialChunks }: FaqsManagerProps) {
           <div className="space-y-1.5">
             <label
               htmlFor="knowledge-source-type"
-              className="block text-sm font-medium text-zinc-700 dark:text-zinc-300"
+              className="block text-sm font-medium text-[#17221B]"
             >
               Source Type
             </label>
@@ -179,7 +179,7 @@ export function FaqsManager({ initialChunks }: FaqsManagerProps) {
               onChange={(e) =>
                 setSourceType(normalizeSourceType(e.target.value))
               }
-              className="w-full rounded-lg border border-zinc-300 bg-white px-3 py-2 text-sm text-zinc-900 outline-none focus:border-zinc-900 dark:border-zinc-700 dark:bg-zinc-950 dark:text-zinc-100 dark:focus:border-zinc-400"
+              className="w-full rounded-xl border border-[#DCE5DD] bg-[#F9FBF9] px-3 py-2 text-sm text-[#17221B] focus:border-[#16794C] focus:ring-2 focus:ring-[#16794C]/15 focus:outline-none"
             >
               {KNOWLEDGE_SOURCE_TYPES.map((item) => (
                 <option key={item} value={item}>
@@ -192,7 +192,7 @@ export function FaqsManager({ initialChunks }: FaqsManagerProps) {
           <div className="space-y-1.5">
             <label
               htmlFor="knowledge-title"
-              className="block text-sm font-medium text-zinc-700 dark:text-zinc-300"
+              className="block text-sm font-medium text-[#17221B]"
             >
               Question / Title
             </label>
@@ -204,7 +204,7 @@ export function FaqsManager({ initialChunks }: FaqsManagerProps) {
               value={title}
               onChange={(e) => setTitle(e.target.value)}
               placeholder={currentMeta.titlePlaceholder}
-              className="w-full rounded-lg border border-zinc-300 bg-white px-3 py-2 text-sm text-zinc-900 outline-none focus:border-zinc-900 dark:border-zinc-700 dark:bg-zinc-950 dark:text-zinc-100 dark:focus:border-zinc-400"
+              className="w-full rounded-xl border border-[#DCE5DD] bg-[#F9FBF9] px-3 py-2 text-sm text-[#17221B] placeholder:text-[#7A8C80] focus:border-[#16794C] focus:ring-2 focus:ring-[#16794C]/15 focus:outline-none"
             />
           </div>
         </div>
@@ -212,7 +212,7 @@ export function FaqsManager({ initialChunks }: FaqsManagerProps) {
         <div className="space-y-1.5">
           <label
             htmlFor="knowledge-content"
-            className="block text-sm font-medium text-zinc-700 dark:text-zinc-300"
+            className="block text-sm font-medium text-[#17221B]"
           >
             Answer / Knowledge Content
           </label>
@@ -224,9 +224,9 @@ export function FaqsManager({ initialChunks }: FaqsManagerProps) {
             value={content}
             onChange={(e) => setContent(e.target.value)}
             placeholder={currentMeta.contentPlaceholder}
-            className="w-full rounded-lg border border-zinc-300 bg-white px-3 py-2 text-sm text-zinc-900 outline-none focus:border-zinc-900 dark:border-zinc-700 dark:bg-zinc-950 dark:text-zinc-100 dark:focus:border-zinc-400"
+            className="w-full rounded-xl border border-[#DCE5DD] bg-[#F9FBF9] px-3 py-2 text-sm text-[#17221B] placeholder:text-[#7A8C80] focus:border-[#16794C] focus:ring-2 focus:ring-[#16794C]/15 focus:outline-none"
           />
-          <p className="text-xs text-zinc-500 dark:text-zinc-400">
+          <p className="text-xs text-[#5A6B60]">
             {content.length}/4000 characters
           </p>
         </div>
@@ -234,10 +234,10 @@ export function FaqsManager({ initialChunks }: FaqsManagerProps) {
         {feedback && (
           <div
             role="status"
-            className={`rounded-lg px-4 py-3 text-sm ${
+            className={`rounded-xl px-4 py-3 text-sm ${
               feedback.type === "success"
-                ? "bg-emerald-50 text-emerald-800 dark:bg-emerald-950/50 dark:text-emerald-300"
-                : "bg-rose-50 text-rose-700 dark:bg-rose-950/50 dark:text-rose-300"
+                ? "border border-[#BFE2CE] bg-[#E8F5EE] text-[#12623D]"
+                : "border border-[#F2C9C5] bg-[#FDF1F0] text-[#B42318]"
             }`}
           >
             {feedback.text}
@@ -248,7 +248,7 @@ export function FaqsManager({ initialChunks }: FaqsManagerProps) {
           <button
             type="submit"
             disabled={indexing}
-            className="rounded-lg bg-zinc-900 px-5 py-2.5 text-sm font-medium text-white transition-colors hover:bg-zinc-800 disabled:opacity-50 dark:bg-zinc-100 dark:text-zinc-900 dark:hover:bg-zinc-200"
+            className="rounded-xl bg-[#16794C] px-5 py-2.5 text-sm font-medium text-white transition-colors hover:bg-[#12623D] disabled:opacity-50"
           >
             {indexing ? "Indexing..." : "Index Knowledge"}
           </button>
@@ -256,12 +256,12 @@ export function FaqsManager({ initialChunks }: FaqsManagerProps) {
       </form>
 
       <section className="space-y-3">
-        <h3 className="text-base font-semibold text-zinc-900 dark:text-zinc-50">
+        <h3 className="text-base font-semibold text-[#17221B]">
           Indexed Knowledge Chunks ({chunks.length})
         </h3>
 
         {chunks.length === 0 ? (
-          <div className="rounded-xl border border-dashed border-zinc-300 bg-white p-8 text-center text-sm text-zinc-500 dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-400">
+          <div className="rounded-2xl border border-dashed border-[#DCE5DD] bg-white p-8 text-center text-sm text-[#5A6B60]">
             No FAQs or brand knowledge indexed yet. Add your first entry above.
           </div>
         ) : (
@@ -274,7 +274,7 @@ export function FaqsManager({ initialChunks }: FaqsManagerProps) {
               return (
                 <article
                   key={chunk.id}
-                  className="rounded-xl border border-zinc-200 bg-white p-5 shadow-sm dark:border-zinc-800 dark:bg-zinc-900"
+                  className="rounded-2xl border border-[#DCE5DD] bg-white p-5 shadow-sm"
                 >
                   <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
                     <div className="space-y-1.5">
@@ -284,16 +284,16 @@ export function FaqsManager({ initialChunks }: FaqsManagerProps) {
                         >
                           {chunk.sourceType.toUpperCase()}
                         </span>
-                        <h4 className="text-base font-semibold text-zinc-900 dark:text-zinc-50">
+                        <h4 className="text-base font-semibold text-[#17221B]">
                           {chunk.title}
                         </h4>
                       </div>
 
-                      <p className="text-sm text-zinc-600 dark:text-zinc-400">
+                      <p className="text-sm text-[#5A6B60]">
                         {chunk.content}
                       </p>
 
-                      <p className="text-xs text-zinc-400 dark:text-zinc-500">
+                      <p className="text-xs text-[#7A8C80]">
                         Updated {new Date(chunk.updatedAt).toLocaleString()}
                       </p>
                     </div>
@@ -302,7 +302,7 @@ export function FaqsManager({ initialChunks }: FaqsManagerProps) {
                       type="button"
                       disabled={isBusy}
                       onClick={() => void handleDelete(chunk)}
-                      className="self-start rounded-lg border border-rose-200 px-2.5 py-1.5 text-xs font-medium text-rose-700 transition-colors hover:bg-rose-50 disabled:opacity-50 dark:border-rose-900 dark:text-rose-300 dark:hover:bg-rose-950/40"
+                      className="self-start rounded-xl border border-[#F2C9C5] bg-[#FDF1F0] px-2.5 py-1.5 text-xs font-medium text-[#B42318] transition-colors hover:bg-[#FADBD8] disabled:opacity-50"
                     >
                       Delete
                     </button>

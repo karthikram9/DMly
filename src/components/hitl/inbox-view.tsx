@@ -66,20 +66,20 @@ function getStatusBadge(status: "ai_active" | "human_paused" | "resolved") {
     return {
       label: "Human Paused",
       className:
-        "bg-amber-50 text-amber-700 dark:bg-amber-950/60 dark:text-amber-300",
+        "border border-[#F3D8A6] bg-[#FEF6E6] text-[#B45309]",
     };
   }
   if (status === "resolved") {
     return {
       label: "Resolved",
       className:
-        "bg-zinc-100 text-zinc-700 dark:bg-zinc-800 dark:text-zinc-300",
+        "border border-[#DCE5DD] bg-[#F1F5F2] text-[#5A6B60]",
     };
   }
   return {
     label: "AI Active",
     className:
-      "bg-emerald-50 text-emerald-700 dark:bg-emerald-950/60 dark:text-emerald-300",
+      "border border-[#BFE2CE] bg-[#E8F5EE] text-[#16794C]",
   };
 }
 
@@ -309,10 +309,10 @@ export function InboxView({ initialThreads, initialDetail }: InboxViewProps) {
       {feedback && (
         <div
           role="status"
-          className={`rounded-lg px-4 py-3 text-sm ${
+          className={`rounded-xl px-4 py-3 text-sm ${
             feedback.type === "success"
-              ? "bg-emerald-50 text-emerald-800 dark:bg-emerald-950/50 dark:text-emerald-300"
-              : "bg-rose-50 text-rose-700 dark:bg-rose-950/50 dark:text-rose-300"
+              ? "border border-[#BFE2CE] bg-[#E8F5EE] text-[#12623D]"
+              : "border border-[#F2C9C5] bg-[#FDF1F0] text-[#B42318]"
           }`}
         >
           {feedback.text}
@@ -321,8 +321,8 @@ export function InboxView({ initialThreads, initialDetail }: InboxViewProps) {
 
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
         {/* Left Pane: Filters & Thread List */}
-        <section className="flex flex-col rounded-xl border border-zinc-200 bg-white p-4 shadow-sm lg:col-span-5 dark:border-zinc-800 dark:bg-zinc-900">
-          <div className="flex flex-wrap gap-1.5 border-b border-zinc-100 pb-3 dark:border-zinc-800">
+        <section className="flex flex-col rounded-2xl border border-[#DCE5DD] bg-white p-4 shadow-sm lg:col-span-5">
+          <div className="flex flex-wrap gap-1.5 border-b border-[#DCE5DD] pb-3">
             {FILTER_TABS.map((tab) => {
               const isActive = tab.id === filter;
               return (
@@ -330,10 +330,10 @@ export function InboxView({ initialThreads, initialDetail }: InboxViewProps) {
                   key={tab.id}
                   type="button"
                   onClick={() => void handleFilterChange(tab.id)}
-                  className={`rounded-lg px-2.5 py-1.5 text-xs font-medium transition-colors ${
+                  className={`rounded-xl px-2.5 py-1.5 text-xs font-medium transition-colors ${
                     isActive
-                      ? "bg-zinc-900 text-white dark:bg-zinc-100 dark:text-zinc-900"
-                      : "text-zinc-600 hover:bg-zinc-100 dark:text-zinc-400 dark:hover:bg-zinc-800"
+                      ? "bg-[#16794C] text-white"
+                      : "text-[#5A6B60] hover:bg-[#EDF2EE] hover:text-[#17221B]"
                   }`}
                 >
                   {tab.label}
@@ -344,11 +344,11 @@ export function InboxView({ initialThreads, initialDetail }: InboxViewProps) {
 
           <div className="mt-3 space-y-2">
             {loadingThreads ? (
-              <p className="py-6 text-center text-xs text-zinc-500">
+              <p className="py-6 text-center text-xs text-[#5A6B60]">
                 Loading threads...
               </p>
             ) : threads.length === 0 ? (
-              <p className="py-8 text-center text-xs text-zinc-500 dark:text-zinc-400">
+              <p className="py-8 text-center text-xs text-[#5A6B60]">
                 No conversations match this filter.
               </p>
             ) : (
@@ -360,14 +360,14 @@ export function InboxView({ initialThreads, initialDetail }: InboxViewProps) {
                     key={thread.id}
                     type="button"
                     onClick={() => void selectThread(thread.id)}
-                    className={`w-full rounded-lg border p-3 text-left transition-colors ${
+                    className={`w-full rounded-xl border p-3 text-left transition-colors ${
                       isSelected
-                        ? "border-zinc-900 bg-zinc-50 dark:border-zinc-400 dark:bg-zinc-800/70"
-                        : "border-zinc-200 hover:bg-zinc-50 dark:border-zinc-800 dark:hover:bg-zinc-800/40"
+                        ? "border-[#16794C] bg-[#F3F7F4]"
+                        : "border-[#DCE5DD] bg-white hover:bg-[#F9FBF9]"
                     }`}
                   >
                     <div className="flex items-center justify-between gap-2">
-                      <span className="text-sm font-semibold text-zinc-900 dark:text-zinc-50">
+                      <span className="text-sm font-semibold text-[#17221B]">
                         @{thread.customerUsername ?? thread.customerIgId}
                       </span>
                       <span
@@ -378,13 +378,13 @@ export function InboxView({ initialThreads, initialDetail }: InboxViewProps) {
                     </div>
 
                     {thread.openEscalationReason && (
-                      <p className="mt-1.5 rounded bg-rose-50 px-2 py-1 text-xs font-medium text-rose-700 dark:bg-rose-950/50 dark:text-rose-300">
+                      <p className="mt-1.5 rounded-lg border border-[#F3D8A6] bg-[#FEF6E6] px-2 py-1 text-xs font-medium text-[#9A5B13]">
                         Escalated: {thread.openEscalationReason}
                       </p>
                     )}
 
                     {thread.latestMessagePreview && (
-                      <p className="mt-1.5 line-clamp-2 text-xs text-zinc-600 dark:text-zinc-400">
+                      <p className="mt-1.5 line-clamp-2 text-xs text-[#5A6B60]">
                         {thread.latestMessagePreview}
                       </p>
                     )}
@@ -396,20 +396,20 @@ export function InboxView({ initialThreads, initialDetail }: InboxViewProps) {
         </section>
 
         {/* Right Pane: Thread Detail & Reply */}
-        <section className="flex flex-col rounded-xl border border-zinc-200 bg-white p-5 shadow-sm lg:col-span-7 dark:border-zinc-800 dark:bg-zinc-900">
+        <section className="flex flex-col rounded-2xl border border-[#DCE5DD] bg-white p-5 shadow-sm lg:col-span-7">
           {loadingDetail ? (
-            <p className="m-auto py-12 text-sm text-zinc-500">
+            <p className="m-auto py-12 text-sm text-[#5A6B60]">
               Loading conversation...
             </p>
           ) : !detail ? (
-            <p className="m-auto py-12 text-sm text-zinc-500 dark:text-zinc-400">
+            <p className="m-auto py-12 text-sm text-[#5A6B60]">
               Select a conversation on the left to inspect messages and reply.
             </p>
           ) : (
             <>
-              <div className="flex flex-col gap-3 border-b border-zinc-100 pb-4 sm:flex-row sm:items-center sm:justify-between dark:border-zinc-800">
+              <div className="flex flex-col gap-3 border-b border-[#DCE5DD] pb-4 sm:flex-row sm:items-center sm:justify-between">
                 <div className="flex items-center gap-2.5">
-                  <h2 className="text-base font-semibold text-zinc-900 dark:text-zinc-50">
+                  <h2 className="text-base font-semibold text-[#17221B]">
                     @{detail.conversation.customerUsername ?? detail.conversation.customerIgId}
                   </h2>
                   <span
@@ -427,7 +427,7 @@ export function InboxView({ initialThreads, initialDetail }: InboxViewProps) {
                       type="button"
                       disabled={updatingStatus}
                       onClick={() => void handleStatusChange("ai_active")}
-                      className="rounded-lg bg-emerald-600 px-3 py-1.5 text-xs font-medium text-white hover:bg-emerald-700 disabled:opacity-50"
+                      className="rounded-xl bg-[#16794C] px-3 py-1.5 text-xs font-medium text-white hover:bg-[#12623D] disabled:opacity-50"
                     >
                       Resume AI
                     </button>
@@ -437,7 +437,7 @@ export function InboxView({ initialThreads, initialDetail }: InboxViewProps) {
                       type="button"
                       disabled={updatingStatus}
                       onClick={() => void handleStatusChange("human_paused")}
-                      className="rounded-lg border border-amber-300 px-3 py-1.5 text-xs font-medium text-amber-800 hover:bg-amber-50 disabled:opacity-50 dark:border-amber-800 dark:text-amber-300 dark:hover:bg-amber-950/40"
+                      className="rounded-xl border border-[#F3D8A6] bg-[#FEF6E6] px-3 py-1.5 text-xs font-medium text-[#9A5B13] hover:bg-[#FDEBC8] disabled:opacity-50"
                     >
                       Pause AI
                     </button>
@@ -447,7 +447,7 @@ export function InboxView({ initialThreads, initialDetail }: InboxViewProps) {
                       type="button"
                       disabled={updatingStatus}
                       onClick={() => void handleStatusChange("resolved")}
-                      className="rounded-lg border border-zinc-300 px-3 py-1.5 text-xs font-medium text-zinc-700 hover:bg-zinc-100 disabled:opacity-50 dark:border-zinc-700 dark:text-zinc-300 dark:hover:bg-zinc-800"
+                      className="rounded-xl border border-[#DCE5DD] bg-white px-3 py-1.5 text-xs font-medium text-[#17221B] hover:bg-[#EDF2EE] disabled:opacity-50"
                     >
                       Mark Resolved
                     </button>
@@ -455,7 +455,7 @@ export function InboxView({ initialThreads, initialDetail }: InboxViewProps) {
                 </div>
               </div>
 
-              <div className="mt-4 flex max-h-[380px] min-h-[260px] flex-1 flex-col gap-3 overflow-y-auto rounded-lg border border-zinc-100 bg-zinc-50 p-4 dark:border-zinc-800 dark:bg-zinc-950">
+              <div className="mt-4 flex max-h-[380px] min-h-[260px] flex-1 flex-col gap-3 overflow-y-auto rounded-xl border border-[#DCE5DD] bg-[#F9FBF9] p-4">
                 {detail.messages.map((msg, idx) => {
                   const isCustomer = msg.sender === "customer";
                   const sources = extractUsedSources(msg.trace);
@@ -467,7 +467,7 @@ export function InboxView({ initialThreads, initialDetail }: InboxViewProps) {
                         isCustomer ? "items-end" : "items-start"
                       }`}
                     >
-                      <div className="mb-1 flex items-center gap-2 text-[11px] font-medium uppercase tracking-wide text-zinc-400 dark:text-zinc-500">
+                      <div className="mb-1 flex items-center gap-2 text-[11px] font-medium uppercase tracking-wide text-[#5A6B60]">
                         <span>
                           {isCustomer
                             ? "Customer"
@@ -476,7 +476,7 @@ export function InboxView({ initialThreads, initialDetail }: InboxViewProps) {
                               : "DMly AI"}
                         </span>
                         {msg.sender === "ai" && msg.confidenceScore !== null && (
-                          <span className="rounded bg-zinc-200 px-1.5 py-0.5 font-mono text-[10px] text-zinc-700 dark:bg-zinc-800 dark:text-zinc-300">
+                          <span className="rounded-md border border-[#DCE5DD] bg-[#F1F5F2] px-1.5 py-0.5 font-mono text-[10px] text-[#5A6B60]">
                             {Math.round(msg.confidenceScore * 100)}% conf
                           </span>
                         )}
@@ -485,10 +485,10 @@ export function InboxView({ initialThreads, initialDetail }: InboxViewProps) {
                       <div
                         className={`max-w-[85%] rounded-2xl px-3.5 py-2 text-sm ${
                           isCustomer
-                            ? "bg-zinc-900 text-white dark:bg-zinc-100 dark:text-zinc-900"
+                            ? "bg-[#16794C] text-white"
                             : msg.sender === "human"
-                              ? "border border-emerald-200 bg-emerald-50 text-zinc-900 dark:border-emerald-900 dark:bg-emerald-950/50 dark:text-zinc-100"
-                              : "border border-zinc-200 bg-white text-zinc-900 dark:border-zinc-700 dark:bg-zinc-800 dark:text-zinc-100"
+                              ? "border border-[#BFE2CE] bg-[#E8F5EE] text-[#17221B]"
+                              : "border border-[#DCE5DD] bg-white text-[#17221B]"
                         }`}
                       >
                         {msg.content}
@@ -499,7 +499,7 @@ export function InboxView({ initialThreads, initialDetail }: InboxViewProps) {
                           {sources.map((src) => (
                             <span
                               key={`${msg.id}-${src}`}
-                              className="rounded bg-zinc-100 px-1.5 py-0.5 text-[10px] text-zinc-600 dark:bg-zinc-800 dark:text-zinc-400"
+                              className="rounded-md border border-[#DCE5DD] bg-[#F1F5F2] px-1.5 py-0.5 text-[10px] text-[#5A6B60]"
                             >
                               {src}
                             </span>
@@ -511,7 +511,7 @@ export function InboxView({ initialThreads, initialDetail }: InboxViewProps) {
                         <button
                           type="button"
                           onClick={() => openFaqModal(msg, idx)}
-                          className="mt-1 text-xs font-medium text-zinc-600 underline underline-offset-2 hover:text-zinc-900 dark:text-zinc-400 dark:hover:text-zinc-200"
+                          className="mt-1 text-xs font-medium text-[#16794C] underline underline-offset-2 hover:text-[#12623D]"
                         >
                           Save to FAQ
                         </button>
@@ -524,16 +524,16 @@ export function InboxView({ initialThreads, initialDetail }: InboxViewProps) {
               {faqDraft && (
                 <form
                   onSubmit={(e) => void handleSaveFaq(e)}
-                  className="mt-4 space-y-3 rounded-lg border border-zinc-200 bg-zinc-50 p-4 dark:border-zinc-700 dark:bg-zinc-950"
+                  className="mt-4 space-y-3 rounded-xl border border-[#DCE5DD] bg-[#F9FBF9] p-4"
                 >
                   <div className="flex items-center justify-between">
-                    <h3 className="text-xs font-semibold uppercase tracking-wider text-zinc-700 dark:text-zinc-300">
+                    <h3 className="text-xs font-semibold uppercase tracking-wider text-[#17221B]">
                       Save Reply to FAQ Knowledge Base
                     </h3>
                     <button
                       type="button"
                       onClick={() => setFaqDraft(null)}
-                      className="text-xs text-zinc-500 hover:text-zinc-800"
+                      className="text-xs font-medium text-[#5A6B60] hover:text-[#17221B]"
                     >
                       Cancel
                     </button>
@@ -548,7 +548,7 @@ export function InboxView({ initialThreads, initialDetail }: InboxViewProps) {
                       )
                     }
                     placeholder="FAQ Question / Title"
-                    className="w-full rounded border border-zinc-300 bg-white px-3 py-1.5 text-sm dark:border-zinc-700 dark:bg-zinc-900"
+                    className="w-full rounded-xl border border-[#DCE5DD] bg-white px-3 py-1.5 text-sm text-[#17221B] placeholder:text-[#7A8C80] focus:border-[#16794C] focus:ring-2 focus:ring-[#16794C]/15 focus:outline-none"
                   />
                   <textarea
                     rows={2}
@@ -559,13 +559,13 @@ export function InboxView({ initialThreads, initialDetail }: InboxViewProps) {
                         prev ? { ...prev, content: e.target.value } : null
                       )
                     }
-                    className="w-full rounded border border-zinc-300 bg-white px-3 py-1.5 text-sm dark:border-zinc-700 dark:bg-zinc-900"
+                    className="w-full rounded-xl border border-[#DCE5DD] bg-white px-3 py-1.5 text-sm text-[#17221B] placeholder:text-[#7A8C80] focus:border-[#16794C] focus:ring-2 focus:ring-[#16794C]/15 focus:outline-none"
                   />
                   <div className="flex justify-end">
                     <button
                       type="submit"
                       disabled={savingFaq}
-                      className="rounded-lg bg-zinc-900 px-3.5 py-1.5 text-xs font-medium text-white hover:bg-zinc-800 disabled:opacity-50 dark:bg-zinc-100 dark:text-zinc-900"
+                      className="rounded-xl bg-[#16794C] px-3.5 py-1.5 text-xs font-medium text-white hover:bg-[#12623D] disabled:opacity-50"
                     >
                       {savingFaq ? "Saving & Embedding..." : "Save & Embed FAQ"}
                     </button>
@@ -582,12 +582,12 @@ export function InboxView({ initialThreads, initialDetail }: InboxViewProps) {
                   value={replyText}
                   onChange={(e) => setReplyText(e.target.value)}
                   placeholder="Write a manual reply to the customer..."
-                  className="flex-1 rounded-lg border border-zinc-300 bg-white px-3 py-2 text-sm text-zinc-900 outline-none focus:border-zinc-900 dark:border-zinc-700 dark:bg-zinc-950 dark:text-zinc-100 dark:focus:border-zinc-400"
+                  className="flex-1 rounded-xl border border-[#DCE5DD] bg-[#F9FBF9] px-3 py-2 text-sm text-[#17221B] placeholder:text-[#7A8C80] focus:border-[#16794C] focus:ring-2 focus:ring-[#16794C]/15 focus:outline-none"
                 />
                 <button
                   type="submit"
                   disabled={sendingReply || !replyText.trim()}
-                  className="rounded-lg bg-zinc-900 px-4 py-2 text-sm font-medium text-white transition-colors hover:bg-zinc-800 disabled:opacity-50 dark:bg-zinc-100 dark:text-zinc-900 dark:hover:bg-zinc-200"
+                  className="rounded-xl bg-[#16794C] px-4 py-2 text-sm font-medium text-white transition-colors hover:bg-[#12623D] disabled:opacity-50"
                 >
                   {sendingReply ? "Sending..." : "Send Reply"}
                 </button>

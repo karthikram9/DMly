@@ -252,14 +252,14 @@ export function ProductsManager({ initialProducts }: ProductsManagerProps) {
     <div className="space-y-6">
       <form
         onSubmit={(e) => void handleSubmit(e)}
-        className="space-y-5 rounded-xl border border-zinc-200 bg-white p-6 shadow-sm dark:border-zinc-800 dark:bg-zinc-900"
+        className="space-y-5 rounded-2xl border border-[#DCE5DD] bg-white p-6 shadow-sm"
       >
-        <div className="flex items-center justify-between border-b border-zinc-100 pb-4 dark:border-zinc-800">
+        <div className="flex items-center justify-between border-b border-[#DCE5DD] pb-4">
           <div>
-            <h2 className="text-lg font-semibold text-zinc-900 dark:text-zinc-50">
+            <h2 className="text-lg font-semibold text-[#17221B]">
               {editingId ? "Edit Product" : "Add Product"}
             </h2>
-            <p className="mt-1 text-sm text-zinc-600 dark:text-zinc-400">
+            <p className="mt-1 text-sm text-[#5A6B60]">
               Structured catalog used by the AI agent for accurate pricing,
               stock, and checkout links.
             </p>
@@ -268,7 +268,7 @@ export function ProductsManager({ initialProducts }: ProductsManagerProps) {
             <button
               type="button"
               onClick={resetForm}
-              className="rounded-lg border border-zinc-300 px-3 py-1.5 text-xs font-medium text-zinc-700 hover:bg-zinc-100 dark:border-zinc-700 dark:text-zinc-300 dark:hover:bg-zinc-800"
+              className="rounded-xl border border-[#DCE5DD] bg-white px-3 py-1.5 text-xs font-medium text-[#17221B] hover:bg-[#EDF2EE]"
             >
               Cancel Edit
             </button>
@@ -279,7 +279,7 @@ export function ProductsManager({ initialProducts }: ProductsManagerProps) {
           <div className="space-y-1.5 sm:col-span-1">
             <label
               htmlFor="product-name"
-              className="block text-sm font-medium text-zinc-700 dark:text-zinc-300"
+              className="block text-sm font-medium text-[#17221B]"
             >
               Product Name
             </label>
@@ -291,14 +291,14 @@ export function ProductsManager({ initialProducts }: ProductsManagerProps) {
               value={name}
               onChange={(e) => setName(e.target.value)}
               placeholder="Grandma's Mango Pickle"
-              className="w-full rounded-lg border border-zinc-300 bg-white px-3 py-2 text-sm text-zinc-900 outline-none focus:border-zinc-900 dark:border-zinc-700 dark:bg-zinc-950 dark:text-zinc-100 dark:focus:border-zinc-400"
+              className="w-full rounded-xl border border-[#DCE5DD] bg-[#F9FBF9] px-3 py-2 text-sm text-[#17221B] placeholder:text-[#7A8C80] focus:border-[#16794C] focus:ring-2 focus:ring-[#16794C]/15 focus:outline-none"
             />
           </div>
 
           <div className="space-y-1.5">
             <label
               htmlFor="product-price"
-              className="block text-sm font-medium text-zinc-700 dark:text-zinc-300"
+              className="block text-sm font-medium text-[#17221B]"
             >
               Price
             </label>
@@ -311,14 +311,14 @@ export function ProductsManager({ initialProducts }: ProductsManagerProps) {
               value={priceInput}
               onChange={(e) => setPriceInput(e.target.value)}
               placeholder="299"
-              className="w-full rounded-lg border border-zinc-300 bg-white px-3 py-2 text-sm text-zinc-900 outline-none focus:border-zinc-900 dark:border-zinc-700 dark:bg-zinc-950 dark:text-zinc-100 dark:focus:border-zinc-400"
+              className="w-full rounded-xl border border-[#DCE5DD] bg-[#F9FBF9] px-3 py-2 text-sm text-[#17221B] placeholder:text-[#7A8C80] focus:border-[#16794C] focus:ring-2 focus:ring-[#16794C]/15 focus:outline-none"
             />
           </div>
 
           <div className="space-y-1.5">
             <label
               htmlFor="product-currency"
-              className="block text-sm font-medium text-zinc-700 dark:text-zinc-300"
+              className="block text-sm font-medium text-[#17221B]"
             >
               Currency
             </label>
@@ -330,7 +330,7 @@ export function ProductsManager({ initialProducts }: ProductsManagerProps) {
               value={currency}
               onChange={(e) => setCurrency(e.target.value.toUpperCase())}
               placeholder="INR"
-              className="w-full rounded-lg border border-zinc-300 bg-white px-3 py-2 text-sm uppercase text-zinc-900 outline-none focus:border-zinc-900 dark:border-zinc-700 dark:bg-zinc-950 dark:text-zinc-100 dark:focus:border-zinc-400"
+              className="w-full rounded-xl border border-[#DCE5DD] bg-[#F9FBF9] px-3 py-2 text-sm uppercase text-[#17221B] placeholder:text-[#7A8C80] focus:border-[#16794C] focus:ring-2 focus:ring-[#16794C]/15 focus:outline-none"
             />
           </div>
         </div>
@@ -339,7 +339,7 @@ export function ProductsManager({ initialProducts }: ProductsManagerProps) {
           <div className="space-y-1.5">
             <label
               htmlFor="product-variants"
-              className="block text-sm font-medium text-zinc-700 dark:text-zinc-300"
+              className="block text-sm font-medium text-[#17221B]"
             >
               Variants (comma-separated)
             </label>
@@ -349,14 +349,14 @@ export function ProductsManager({ initialProducts }: ProductsManagerProps) {
               value={variantsInput}
               onChange={(e) => setVariantsInput(e.target.value)}
               placeholder="250g, 500g, 1kg"
-              className="w-full rounded-lg border border-zinc-300 bg-white px-3 py-2 text-sm text-zinc-900 outline-none focus:border-zinc-900 dark:border-zinc-700 dark:bg-zinc-950 dark:text-zinc-100 dark:focus:border-zinc-400"
+              className="w-full rounded-xl border border-[#DCE5DD] bg-[#F9FBF9] px-3 py-2 text-sm text-[#17221B] placeholder:text-[#7A8C80] focus:border-[#16794C] focus:ring-2 focus:ring-[#16794C]/15 focus:outline-none"
             />
           </div>
 
           <div className="space-y-1.5">
             <label
               htmlFor="product-checkout-url"
-              className="block text-sm font-medium text-zinc-700 dark:text-zinc-300"
+              className="block text-sm font-medium text-[#17221B]"
             >
               Checkout URL
             </label>
@@ -366,7 +366,7 @@ export function ProductsManager({ initialProducts }: ProductsManagerProps) {
               value={checkoutUrl}
               onChange={(e) => setCheckoutUrl(e.target.value)}
               placeholder="https://yourbrand.com/products/mango-pickle"
-              className="w-full rounded-lg border border-zinc-300 bg-white px-3 py-2 text-sm text-zinc-900 outline-none focus:border-zinc-900 dark:border-zinc-700 dark:bg-zinc-950 dark:text-zinc-100 dark:focus:border-zinc-400"
+              className="w-full rounded-xl border border-[#DCE5DD] bg-[#F9FBF9] px-3 py-2 text-sm text-[#17221B] placeholder:text-[#7A8C80] focus:border-[#16794C] focus:ring-2 focus:ring-[#16794C]/15 focus:outline-none"
             />
           </div>
         </div>
@@ -374,7 +374,7 @@ export function ProductsManager({ initialProducts }: ProductsManagerProps) {
         <div className="space-y-1.5">
           <label
             htmlFor="product-ingredients"
-            className="block text-sm font-medium text-zinc-700 dark:text-zinc-300"
+            className="block text-sm font-medium text-[#17221B]"
           >
             Ingredients / Specs
           </label>
@@ -385,14 +385,14 @@ export function ProductsManager({ initialProducts }: ProductsManagerProps) {
             value={ingredientsOrSpecs}
             onChange={(e) => setIngredientsOrSpecs(e.target.value)}
             placeholder="Raw mango, cold-pressed mustard oil, fenugreek, no preservatives"
-            className="w-full rounded-lg border border-zinc-300 bg-white px-3 py-2 text-sm text-zinc-900 outline-none focus:border-zinc-900 dark:border-zinc-700 dark:bg-zinc-950 dark:text-zinc-100 dark:focus:border-zinc-400"
+            className="w-full rounded-xl border border-[#DCE5DD] bg-[#F9FBF9] px-3 py-2 text-sm text-[#17221B] placeholder:text-[#7A8C80] focus:border-[#16794C] focus:ring-2 focus:ring-[#16794C]/15 focus:outline-none"
           />
         </div>
 
         <div className="space-y-1.5">
           <label
             htmlFor="product-description"
-            className="block text-sm font-medium text-zinc-700 dark:text-zinc-300"
+            className="block text-sm font-medium text-[#17221B]"
           >
             Description
           </label>
@@ -403,7 +403,7 @@ export function ProductsManager({ initialProducts }: ProductsManagerProps) {
             value={description}
             onChange={(e) => setDescription(e.target.value)}
             placeholder="Sun-cured traditional mango pickle in small batches."
-            className="w-full rounded-lg border border-zinc-300 bg-white px-3 py-2 text-sm text-zinc-900 outline-none focus:border-zinc-900 dark:border-zinc-700 dark:bg-zinc-950 dark:text-zinc-100 dark:focus:border-zinc-400"
+            className="w-full rounded-xl border border-[#DCE5DD] bg-[#F9FBF9] px-3 py-2 text-sm text-[#17221B] placeholder:text-[#7A8C80] focus:border-[#16794C] focus:ring-2 focus:ring-[#16794C]/15 focus:outline-none"
           />
         </div>
 
@@ -413,9 +413,9 @@ export function ProductsManager({ initialProducts }: ProductsManagerProps) {
               type="checkbox"
               checked={inStock}
               onChange={(e) => setInStock(e.target.checked)}
-              className="h-4 w-4 rounded border-zinc-300 accent-zinc-900 dark:accent-zinc-100"
+              className="h-4 w-4 rounded border-[#DCE5DD] accent-[#16794C]"
             />
-            <span className="text-sm font-medium text-zinc-700 dark:text-zinc-300">
+            <span className="text-sm font-medium text-[#17221B]">
               In Stock
             </span>
           </label>
@@ -423,7 +423,7 @@ export function ProductsManager({ initialProducts }: ProductsManagerProps) {
           <button
             type="submit"
             disabled={submitting}
-            className="rounded-lg bg-zinc-900 px-5 py-2.5 text-sm font-medium text-white transition-colors hover:bg-zinc-800 disabled:opacity-50 dark:bg-zinc-100 dark:text-zinc-900 dark:hover:bg-zinc-200"
+            className="rounded-xl bg-[#16794C] px-5 py-2.5 text-sm font-medium text-white transition-colors hover:bg-[#12623D] disabled:opacity-50"
           >
             {submitting
               ? "Saving..."
@@ -436,10 +436,10 @@ export function ProductsManager({ initialProducts }: ProductsManagerProps) {
         {feedback && (
           <div
             role="status"
-            className={`rounded-lg px-4 py-3 text-sm ${
+            className={`rounded-xl px-4 py-3 text-sm ${
               feedback.type === "success"
-                ? "bg-emerald-50 text-emerald-800 dark:bg-emerald-950/50 dark:text-emerald-300"
-                : "bg-rose-50 text-rose-700 dark:bg-rose-950/50 dark:text-rose-300"
+                ? "border border-[#BFE2CE] bg-[#E8F5EE] text-[#12623D]"
+                : "border border-[#F2C9C5] bg-[#FDF1F0] text-[#B42318]"
             }`}
           >
             {feedback.text}
@@ -448,12 +448,12 @@ export function ProductsManager({ initialProducts }: ProductsManagerProps) {
       </form>
 
       <section className="space-y-3">
-        <h3 className="text-base font-semibold text-zinc-900 dark:text-zinc-50">
+        <h3 className="text-base font-semibold text-[#17221B]">
           Catalog ({products.length})
         </h3>
 
         {products.length === 0 ? (
-          <div className="rounded-xl border border-dashed border-zinc-300 bg-white p-8 text-center text-sm text-zinc-500 dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-400">
+          <div className="rounded-2xl border border-dashed border-[#DCE5DD] bg-white p-8 text-center text-sm text-[#5A6B60]">
             No products added yet. Add your first product above.
           </div>
         ) : (
@@ -463,22 +463,22 @@ export function ProductsManager({ initialProducts }: ProductsManagerProps) {
               return (
                 <article
                   key={product.id}
-                  className="rounded-xl border border-zinc-200 bg-white p-5 shadow-sm dark:border-zinc-800 dark:bg-zinc-900"
+                  className="rounded-2xl border border-[#DCE5DD] bg-white p-5 shadow-sm"
                 >
                   <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
                     <div className="space-y-1.5">
                       <div className="flex flex-wrap items-center gap-2.5">
-                        <h4 className="text-base font-semibold text-zinc-900 dark:text-zinc-50">
+                        <h4 className="text-base font-semibold text-[#17221B]">
                           {product.name}
                         </h4>
-                        <span className="rounded-md bg-zinc-100 px-2 py-0.5 font-mono text-xs font-medium text-zinc-800 dark:bg-zinc-800 dark:text-zinc-200">
+                        <span className="rounded-md border border-[#DCE5DD] bg-[#F1F5F2] px-2 py-0.5 font-mono text-xs font-medium text-[#17221B]">
                           {formatPrice(product.priceCents, product.currency)}
                         </span>
                         <span
                           className={`rounded-full px-2.5 py-0.5 text-xs font-medium ${
                             product.inStock
-                              ? "bg-emerald-50 text-emerald-700 dark:bg-emerald-950/60 dark:text-emerald-300"
-                              : "bg-rose-50 text-rose-700 dark:bg-rose-950/60 dark:text-rose-300"
+                              ? "border border-[#BFE2CE] bg-[#E8F5EE] text-[#16794C]"
+                              : "border border-[#DCE5DD] bg-[#F1F5F2] text-[#5A6B60]"
                           }`}
                         >
                           {product.inStock ? "In Stock" : "Out of Stock"}
@@ -486,14 +486,14 @@ export function ProductsManager({ initialProducts }: ProductsManagerProps) {
                       </div>
 
                       {product.description && (
-                        <p className="text-sm text-zinc-600 dark:text-zinc-400">
+                        <p className="text-sm text-[#5A6B60]">
                           {product.description}
                         </p>
                       )}
 
                       {product.ingredientsOrSpecs && (
-                        <p className="text-xs text-zinc-500 dark:text-zinc-400">
-                          <span className="font-medium text-zinc-700 dark:text-zinc-300">
+                        <p className="text-xs text-[#5A6B60]">
+                          <span className="font-medium text-[#17221B]">
                             Specs:
                           </span>{" "}
                           {product.ingredientsOrSpecs}
@@ -505,7 +505,7 @@ export function ProductsManager({ initialProducts }: ProductsManagerProps) {
                           {product.variants.map((variant, index) => (
                             <span
                               key={`${product.id}-variant-${index}`}
-                              className="rounded-md border border-zinc-200 bg-zinc-50 px-2 py-0.5 text-xs text-zinc-700 dark:border-zinc-700 dark:bg-zinc-800 dark:text-zinc-300"
+                              className="rounded-md border border-[#DCE5DD] bg-[#F9FBF9] px-2 py-0.5 text-xs text-[#5A6B60]"
                             >
                               {formatVariantLabel(variant)}
                             </span>
@@ -519,7 +519,7 @@ export function ProductsManager({ initialProducts }: ProductsManagerProps) {
                             href={product.checkoutUrl}
                             target="_blank"
                             rel="noreferrer"
-                            className="text-zinc-700 underline underline-offset-2 hover:text-zinc-900 dark:text-zinc-300 dark:hover:text-zinc-100"
+                            className="text-[#16794C] underline underline-offset-2 hover:text-[#12623D]"
                           >
                             {product.checkoutUrl}
                           </a>
@@ -532,7 +532,7 @@ export function ProductsManager({ initialProducts }: ProductsManagerProps) {
                         type="button"
                         disabled={isBusy}
                         onClick={() => void handleToggleStock(product)}
-                        className="rounded-lg border border-zinc-300 px-2.5 py-1.5 text-xs font-medium text-zinc-700 transition-colors hover:bg-zinc-100 disabled:opacity-50 dark:border-zinc-700 dark:text-zinc-300 dark:hover:bg-zinc-800"
+                        className="rounded-xl border border-[#DCE5DD] bg-white px-2.5 py-1.5 text-xs font-medium text-[#17221B] transition-colors hover:bg-[#EDF2EE] disabled:opacity-50"
                       >
                         {product.inStock ? "Mark Out of Stock" : "Mark In Stock"}
                       </button>
@@ -540,7 +540,7 @@ export function ProductsManager({ initialProducts }: ProductsManagerProps) {
                         type="button"
                         disabled={isBusy}
                         onClick={() => startEditing(product)}
-                        className="rounded-lg border border-zinc-300 px-2.5 py-1.5 text-xs font-medium text-zinc-700 transition-colors hover:bg-zinc-100 disabled:opacity-50 dark:border-zinc-700 dark:text-zinc-300 dark:hover:bg-zinc-800"
+                        className="rounded-xl border border-[#DCE5DD] bg-white px-2.5 py-1.5 text-xs font-medium text-[#17221B] transition-colors hover:bg-[#EDF2EE] disabled:opacity-50"
                       >
                         Edit
                       </button>
@@ -548,7 +548,7 @@ export function ProductsManager({ initialProducts }: ProductsManagerProps) {
                         type="button"
                         disabled={isBusy}
                         onClick={() => void handleDelete(product)}
-                        className="rounded-lg border border-rose-200 px-2.5 py-1.5 text-xs font-medium text-rose-700 transition-colors hover:bg-rose-50 disabled:opacity-50 dark:border-rose-900 dark:text-rose-300 dark:hover:bg-rose-950/40"
+                        className="rounded-xl border border-[#F2C9C5] bg-[#FDF1F0] px-2.5 py-1.5 text-xs font-medium text-[#B42318] transition-colors hover:bg-[#FADBD8] disabled:opacity-50"
                       >
                         Delete
                       </button>

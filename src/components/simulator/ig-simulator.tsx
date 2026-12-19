@@ -166,18 +166,18 @@ export function IgSimulator({
       ? {
           label: "Human Paused",
           className:
-            "bg-amber-50 text-amber-700 dark:bg-amber-950/60 dark:text-amber-300",
+            "border border-[#F3D8A6] bg-[#FEF6E6] text-[#B45309]",
         }
       : conversation?.status === "resolved"
         ? {
             label: "Resolved",
             className:
-              "bg-zinc-100 text-zinc-700 dark:bg-zinc-800 dark:text-zinc-300",
+              "border border-[#DCE5DD] bg-[#F1F5F2] text-[#5A6B60]",
           }
         : {
             label: "AI Active",
             className:
-              "bg-emerald-50 text-emerald-700 dark:bg-emerald-950/60 dark:text-emerald-300",
+              "border border-[#BFE2CE] bg-[#E8F5EE] text-[#16794C]",
           };
 
   return (
@@ -206,7 +206,7 @@ export function IgSimulator({
       {error && (
         <div
           role="alert"
-          className="rounded-lg bg-rose-50 px-4 py-3 text-sm text-rose-700 dark:bg-rose-950/50 dark:text-rose-300"
+          className="rounded-xl border border-[#F2C9C5] bg-[#FDF1F0] px-4 py-3 text-sm text-[#B42318]"
         >
           {error}
         </div>
@@ -214,32 +214,32 @@ export function IgSimulator({
 
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
         {/* Left Panel: Instagram Post & Comments */}
-        <section className="flex flex-col rounded-xl border border-zinc-200 bg-white p-5 shadow-sm dark:border-zinc-800 dark:bg-zinc-900">
-          <div className="flex items-center justify-between border-b border-zinc-100 pb-3 dark:border-zinc-800">
+        <section className="flex flex-col rounded-2xl border border-[#DCE5DD] bg-white p-5 shadow-sm">
+          <div className="flex items-center justify-between border-b border-[#DCE5DD] pb-3">
             <div className="flex items-center gap-2.5">
-              <div className="flex h-8 w-8 items-center justify-center rounded-full bg-zinc-900 text-xs font-bold text-white dark:bg-zinc-100 dark:text-zinc-900">
+              <div className="flex h-8 w-8 items-center justify-center rounded-full bg-[#16794C] text-xs font-bold text-white">
                 {businessName.slice(0, 2).toUpperCase()}
               </div>
               <div>
-                <p className="text-sm font-semibold text-zinc-900 dark:text-zinc-50">
+                <p className="text-sm font-semibold text-[#17221B]">
                   {businessName}
                 </p>
-                <p className="text-xs text-zinc-500 dark:text-zinc-400">
+                <p className="text-xs text-[#5A6B60]">
                   Simulated Instagram Post
                 </p>
               </div>
             </div>
           </div>
 
-          <div className="mt-4 rounded-lg border border-zinc-100 bg-zinc-50 p-4 dark:border-zinc-800 dark:bg-zinc-950">
-            <p className="text-sm text-zinc-800 dark:text-zinc-200">
+          <div className="mt-4 rounded-xl border border-[#DCE5DD] bg-[#F9FBF9] p-4">
+            <p className="text-sm text-[#17221B]">
               Fresh small-batch drop is live! Drop a comment below if you want
               pricing, ingredients, or our direct order link.
             </p>
           </div>
 
           <div className="mt-4 space-y-2">
-            <p className="text-xs font-medium text-zinc-500 dark:text-zinc-400">
+            <p className="text-xs font-medium text-[#5A6B60]">
               Quick-test comments
             </p>
             <div className="flex flex-wrap gap-2">
@@ -249,7 +249,7 @@ export function IgSimulator({
                   type="button"
                   disabled={sendingComment}
                   onClick={() => void submitComment(chip)}
-                  className="rounded-full border border-zinc-200 bg-zinc-50 px-3 py-1 text-xs font-medium text-zinc-700 transition-colors hover:bg-zinc-100 disabled:opacity-50 dark:border-zinc-700 dark:bg-zinc-800 dark:text-zinc-200 dark:hover:bg-zinc-700"
+                  className="rounded-full border border-[#DCE5DD] bg-white px-3 py-1 text-xs font-medium text-[#17221B] transition-colors hover:bg-[#EDF2EE] disabled:opacity-50"
                 >
                   {chip}
                 </button>
@@ -266,23 +266,23 @@ export function IgSimulator({
               value={commentText}
               onChange={(e) => setCommentText(e.target.value)}
               placeholder="Add a comment as @demo_shopper..."
-              className="flex-1 rounded-lg border border-zinc-300 bg-white px-3 py-2 text-sm text-zinc-900 outline-none focus:border-zinc-900 dark:border-zinc-700 dark:bg-zinc-950 dark:text-zinc-100 dark:focus:border-zinc-400"
+              className="flex-1 rounded-xl border border-[#DCE5DD] bg-[#F9FBF9] px-3 py-2 text-sm text-[#17221B] placeholder:text-[#7A8C80] focus:border-[#16794C] focus:ring-2 focus:ring-[#16794C]/15 focus:outline-none"
             />
             <button
               type="submit"
               disabled={sendingComment || !commentText.trim()}
-              className="rounded-lg bg-zinc-900 px-4 py-2 text-sm font-medium text-white transition-colors hover:bg-zinc-800 disabled:opacity-50 dark:bg-zinc-100 dark:text-zinc-900 dark:hover:bg-zinc-200"
+              className="rounded-xl bg-[#16794C] px-4 py-2 text-sm font-medium text-white transition-colors hover:bg-[#12623D] disabled:opacity-50"
             >
               {sendingComment ? "Posting..." : "Comment"}
             </button>
           </form>
 
-          <div className="mt-5 flex-1 space-y-2 border-t border-zinc-100 pt-4 dark:border-zinc-800">
-            <p className="text-xs font-semibold uppercase tracking-wider text-zinc-500 dark:text-zinc-400">
+          <div className="mt-5 flex-1 space-y-2 border-t border-[#DCE5DD] pt-4">
+            <p className="text-xs font-semibold uppercase tracking-wider text-[#5A6B60]">
               Comment Activity
             </p>
             {commentLogs.length === 0 ? (
-              <p className="text-xs text-zinc-500 dark:text-zinc-400">
+              <p className="text-xs text-[#5A6B60]">
                 Post a comment above to test the Comment-to-DM intent filter.
               </p>
             ) : (
@@ -290,17 +290,17 @@ export function IgSimulator({
                 {commentLogs.map((entry) => (
                   <div
                     key={entry.id}
-                    className="flex items-center justify-between gap-2 rounded-lg border border-zinc-100 bg-zinc-50 px-3 py-2 text-sm dark:border-zinc-800 dark:bg-zinc-950"
+                    className="flex items-center justify-between gap-2 rounded-xl border border-[#DCE5DD] bg-[#F9FBF9] px-3 py-2 text-sm"
                   >
-                    <span className="text-zinc-800 dark:text-zinc-200">
+                    <span className="text-[#17221B]">
                       <span className="font-medium">@demo_shopper</span>{" "}
                       {entry.text}
                     </span>
                     <span
                       className={`shrink-0 rounded-full px-2 py-0.5 text-xs font-medium ${
                         entry.filtered
-                          ? "bg-zinc-200 text-zinc-700 dark:bg-zinc-800 dark:text-zinc-300"
-                          : "bg-emerald-50 text-emerald-700 dark:bg-emerald-950/60 dark:text-emerald-300"
+                          ? "border border-[#DCE5DD] bg-[#F1F5F2] text-[#5A6B60]"
+                          : "border border-[#BFE2CE] bg-[#E8F5EE] text-[#16794C]"
                       }`}
                     >
                       {entry.filtered
@@ -315,13 +315,13 @@ export function IgSimulator({
         </section>
 
         {/* Right Panel: Instagram DM Thread */}
-        <section className="flex flex-col rounded-xl border border-zinc-200 bg-white p-5 shadow-sm dark:border-zinc-800 dark:bg-zinc-900">
-          <div className="flex items-center justify-between border-b border-zinc-100 pb-3 dark:border-zinc-800">
+        <section className="flex flex-col rounded-2xl border border-[#DCE5DD] bg-white p-5 shadow-sm">
+          <div className="flex items-center justify-between border-b border-[#DCE5DD] pb-3">
             <div>
-              <p className="text-sm font-semibold text-zinc-900 dark:text-zinc-50">
+              <p className="text-sm font-semibold text-[#17221B]">
                 Direct Messages · @{conversation?.customerUsername ?? "demo_shopper"}
               </p>
-              <p className="text-xs text-zinc-500 dark:text-zinc-400">
+              <p className="text-xs text-[#5A6B60]">
                 Private Reply &amp; Multi-Turn DM Thread
               </p>
             </div>
@@ -332,9 +332,9 @@ export function IgSimulator({
             </span>
           </div>
 
-          <div className="mt-4 flex min-h-[280px] flex-1 flex-col gap-3 overflow-y-auto rounded-lg border border-zinc-100 bg-zinc-50 p-4 dark:border-zinc-800 dark:bg-zinc-950">
+          <div className="mt-4 flex min-h-[280px] flex-1 flex-col gap-3 overflow-y-auto rounded-xl border border-[#DCE5DD] bg-[#F9FBF9] p-4">
             {messages.length === 0 ? (
-              <div className="m-auto text-center text-xs text-zinc-500 dark:text-zinc-400">
+              <div className="m-auto text-center text-xs text-[#5A6B60]">
                 No DM messages yet. Trigger a Comment-to-DM on the left or send
                 a DM below.
               </div>
@@ -348,7 +348,7 @@ export function IgSimulator({
                       isCustomer ? "items-end" : "items-start"
                     }`}
                   >
-                    <span className="mb-1 text-[11px] font-medium uppercase tracking-wide text-zinc-400 dark:text-zinc-500">
+                    <span className="mb-1 text-[11px] font-medium uppercase tracking-wide text-[#5A6B60]">
                       {isCustomer
                         ? "@demo_shopper"
                         : message.sender === "human"
@@ -358,8 +358,8 @@ export function IgSimulator({
                     <div
                       className={`max-w-[85%] rounded-2xl px-3.5 py-2 text-sm ${
                         isCustomer
-                          ? "bg-zinc-900 text-white dark:bg-zinc-100 dark:text-zinc-900"
-                          : "border border-zinc-200 bg-white text-zinc-900 dark:border-zinc-700 dark:bg-zinc-800 dark:text-zinc-100"
+                          ? "bg-[#16794C] text-white"
+                          : "border border-[#DCE5DD] bg-white text-[#17221B]"
                       }`}
                     >
                       {message.content}
@@ -379,12 +379,12 @@ export function IgSimulator({
               value={dmText}
               onChange={(e) => setDmText(e.target.value)}
               placeholder="Send a customer DM..."
-              className="flex-1 rounded-lg border border-zinc-300 bg-white px-3 py-2 text-sm text-zinc-900 outline-none focus:border-zinc-900 dark:border-zinc-700 dark:bg-zinc-950 dark:text-zinc-100 dark:focus:border-zinc-400"
+              className="flex-1 rounded-xl border border-[#DCE5DD] bg-[#F9FBF9] px-3 py-2 text-sm text-[#17221B] placeholder:text-[#7A8C80] focus:border-[#16794C] focus:ring-2 focus:ring-[#16794C]/15 focus:outline-none"
             />
             <button
               type="submit"
               disabled={sendingDm || !dmText.trim()}
-              className="rounded-lg bg-zinc-900 px-4 py-2 text-sm font-medium text-white transition-colors hover:bg-zinc-800 disabled:opacity-50 dark:bg-zinc-100 dark:text-zinc-900 dark:hover:bg-zinc-200"
+              className="rounded-xl bg-[#16794C] px-4 py-2 text-sm font-medium text-white transition-colors hover:bg-[#12623D] disabled:opacity-50"
             >
               {sendingDm ? "Sending..." : "Send DM"}
             </button>
