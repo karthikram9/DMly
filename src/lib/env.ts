@@ -31,6 +31,16 @@ const envSchema = z.object({
     .transform((val) => (val && val.length > 0 ? val : undefined)),
   META_APP_SECRET: z.string().min(1, "META_APP_SECRET is required"),
   META_VERIFY_TOKEN: z.string().min(1, "META_VERIFY_TOKEN is required"),
+  GOOGLE_CLIENT_ID: z
+    .string()
+    .trim()
+    .optional()
+    .transform((val) => (val && val.length > 0 ? val : undefined)),
+  GOOGLE_CLIENT_SECRET: z
+    .string()
+    .trim()
+    .optional()
+    .transform((val) => (val && val.length > 0 ? val : undefined)),
   APP_URL: z
     .string()
     .trim()
@@ -50,6 +60,8 @@ function validateEnv(): Env {
     META_LOGIN_CONFIG_ID: process.env.META_LOGIN_CONFIG_ID,
     META_APP_SECRET: process.env.META_APP_SECRET,
     META_VERIFY_TOKEN: process.env.META_VERIFY_TOKEN,
+    GOOGLE_CLIENT_ID: process.env.GOOGLE_CLIENT_ID,
+    GOOGLE_CLIENT_SECRET: process.env.GOOGLE_CLIENT_SECRET,
     APP_URL:
       process.env.APP_URL && process.env.APP_URL.trim().length > 0
         ? process.env.APP_URL

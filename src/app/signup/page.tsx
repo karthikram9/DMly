@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState, type FormEvent } from "react";
 import { AuthSplitShell } from "@/components/auth/auth-split-shell";
+import { GoogleAuthButton } from "@/components/auth/google-auth-button";
 
 interface ErrorResponse {
   error?: string;
@@ -68,6 +69,8 @@ export default function SignupPage() {
           Set up your DMly workspace to automate Instagram buyer DMs.
         </p>
       </div>
+
+      <GoogleAuthButton />
 
       <form onSubmit={(e) => void handleSubmit(e)} className="space-y-4">
         <div className="space-y-1.5">

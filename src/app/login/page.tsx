@@ -1,20 +1,25 @@
 "use client";
 
 import Link from "next/link";
-import { useRouter } from "next/navigation";
-import { useState, type FormEvent } from "react";
+import { useRouter, useSearchParams } from "next/navigation";
+import { Suspense, useState, type FormEvent } from "react";
 import { AuthSplitShell } from "@/components/auth/auth-split-shell";
+import { GoogleAuthButton } from "@/components/auth/google-auth-button";
 
 interface ErrorResponse {
   error?: string;
 }
 
-export default function LoginPage() {
+function LoginForm() {
   const router = useRouter();
+  const searchParams = useSearchParams();
+  const oauthError = searchParams.get("error");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [error, setError] = useState<string | null>(null);
   const [submitting, setSubmitting] = useState(false);
+
+  const displayedError = error ?? oauthError;
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -54,6 +59,8 @@ export default function LoginPage() {
         </p>
       </div>
 
+      <GoogleAuthButton />
+
       <form onSubmit={(e) => void handleSubmit(e)} className="space-y-4">
         <div className="space-y-1.5">
           <label
@@ -91,9 +98,9 @@ export default function LoginPage() {
           />
         </div>
 
-        {error && (
+        {displayedError && (
           <p className="rounded-[10px] bg-[#FFEDEA] px-3.5 py-2.5 text-[13px] text-[#BA1A1A]">
-            {error}
+            {displayedError}
           </p>
         )}
 
@@ -116,5 +123,13 @@ export default function LoginPage() {
         </Link>
       </p>
     </AuthSplitShell>
+  );
+}
+
+export default function LoginPage() {
+  return (
+    <Suspense fallback={null}>
+      <LoginForm />
+    </Suspense>
   );
 }
