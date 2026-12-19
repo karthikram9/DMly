@@ -165,6 +165,7 @@ export async function generateAgentReply(
     .select({
       name: businesses.name,
       brandDescription: businesses.brandDescription,
+      location: businesses.location,
       toneOfVoice: businesses.toneOfVoice,
       primaryCtaUrl: businesses.primaryCtaUrl,
       aiEnabled: businesses.aiEnabled,
@@ -241,6 +242,7 @@ export async function generateAgentReply(
   const systemInstruction = [
     `You are the Instagram DM Sales & Support Assistant for "${business.name}".`,
     `Brand Description: ${business.brandDescription ?? "N/A"}`,
+    `Location: ${business.location ?? "Not specified"}`,
     `Tone of Voice: ${business.toneOfVoice}`,
     `Primary CTA URL: ${business.primaryCtaUrl ?? "N/A"}`,
     "",

@@ -32,6 +32,7 @@ async function KnowledgeContent() {
       business={{
         name: business.name,
         brandDescription: business.brandDescription,
+        location: business.location,
         toneOfVoice: business.toneOfVoice,
         primaryCtaUrl: business.primaryCtaUrl,
         escalationContact: business.escalationContact,

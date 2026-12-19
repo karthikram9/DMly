@@ -42,6 +42,7 @@ export interface DashboardOverviewData {
     name: string;
     slug: string;
     brandDescription: string | null;
+    location: string | null;
     toneOfVoice: string;
     primaryCtaUrl: string | null;
     escalationContact: string | null;
@@ -64,6 +65,7 @@ export async function getDashboardOverview(
       name: businesses.name,
       slug: businesses.slug,
       brandDescription: businesses.brandDescription,
+      location: businesses.location,
       toneOfVoice: businesses.toneOfVoice,
       primaryCtaUrl: businesses.primaryCtaUrl,
       escalationContact: businesses.escalationContact,

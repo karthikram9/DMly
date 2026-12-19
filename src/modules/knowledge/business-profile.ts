@@ -39,6 +39,7 @@ export async function updateBusinessProfile(
     .set({
       name: data.name,
       brandDescription: data.brandDescription,
+      location: data.location,
       toneOfVoice: data.toneOfVoice,
       primaryCtaUrl: data.primaryCtaUrl,
       escalationContact: data.escalationContact,

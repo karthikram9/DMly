@@ -22,6 +22,13 @@ export const updateBusinessSchema = z.object({
     .nullable()
     .optional()
     .transform((value) => (value === "" || value === undefined ? null : value)),
+  location: z
+    .string()
+    .trim()
+    .max(200, "Location must be at most 200 characters")
+    .nullable()
+    .optional()
+    .transform((value) => (value === "" || value === undefined ? null : value)),
   toneOfVoice: z.enum(TONE_OF_VOICE_OPTIONS),
   primaryCtaUrl: z
     .union([

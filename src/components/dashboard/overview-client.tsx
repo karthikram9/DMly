@@ -82,6 +82,7 @@ export function OverviewClient({ initialData }: OverviewClientProps) {
         body: JSON.stringify({
           name: data.business.name,
           brandDescription: data.business.brandDescription,
+          location: data.business.location,
           toneOfVoice: data.business.toneOfVoice,
           primaryCtaUrl: data.business.primaryCtaUrl,
           escalationContact: data.business.escalationContact,

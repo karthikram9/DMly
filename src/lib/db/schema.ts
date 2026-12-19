@@ -43,6 +43,7 @@ export const businesses = pgTable("businesses", {
   name: text("name").notNull(),
   slug: text("slug").notNull().unique(),
   brandDescription: text("brand_description"),
+  location: text("location"),
   toneOfVoice: text("tone_of_voice").default("friendly").notNull(),
   primaryCtaUrl: text("primary_cta_url"),
   escalationContact: text("escalation_contact"),
