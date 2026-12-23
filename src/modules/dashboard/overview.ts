@@ -1,11 +1,10 @@
-import { and, desc, eq } from "drizzle-orm";
+import { and, desc, eq, sql } from "drizzle-orm";
 import { db } from "@/lib/db";
 import {
   businesses,
   conversations,
   escalations,
   messages,
-  products,
   type ConversationStatus,
   type EscalationStatus,
   type MessageSender,
@@ -57,6 +56,17 @@ export interface DashboardOverviewData {
   latestThread: LatestThreadPreview | null;
 }
 
+interface OverviewAggregateRow {
+  total_conversations: number | string;
+  escalated_conversations: number | string;
+  open_escalations_count: number | string;
+  products_count: number | string;
+  latest_conv_id: string | null;
+  latest_customer_ig_id: string | null;
+  latest_customer_username: string | null;
+  latest_conv_status: ConversationStatus | null;
+}
+
 export async function getDashboardOverview(
   businessId: string
 ): Promise<DashboardOverviewData | null> {
@@ -82,37 +92,48 @@ export async function getDashboardOverview(
   const [readiness, tenantStats] = await Promise.all([
     getKnowledgeReadiness(businessId),
     withTenant(businessId, async (tx) => {
-      const convRows = await tx
-        .select({
-          id: conversations.id,
-          customerIgId: conversations.customerIgId,
-          customerUsername: conversations.customerUsername,
-          status: conversations.status,
-          updatedAt: conversations.updatedAt,
-        })
-        .from(conversations)
-        .where(eq(conversations.businessId, businessId))
-        .orderBy(desc(conversations.updatedAt));
+      const aggResult = await tx.execute(sql`
+        SELECT
+          (SELECT count(*)::int FROM conversations WHERE business_id = ${businessId}::uuid) AS total_conversations,
+          (SELECT count(DISTINCT conversation_id)::int FROM escalations WHERE business_id = ${businessId}::uuid) AS escalated_conversations,
+          (SELECT count(*)::int FROM escalations WHERE business_id = ${businessId}::uuid AND status = 'open') AS open_escalations_count,
+          (SELECT count(*)::int FROM products WHERE business_id = ${businessId}::uuid) AS products_count,
+          lc.id AS latest_conv_id,
+          lc.customer_ig_id AS latest_customer_ig_id,
+          lc.customer_username AS latest_customer_username,
+          lc.status AS latest_conv_status
+        FROM (SELECT 1) AS dummy
+        LEFT JOIN LATERAL (
+          SELECT id, customer_ig_id, customer_username, status
+          FROM conversations
+          WHERE business_id = ${businessId}::uuid
+          ORDER BY updated_at DESC
+          LIMIT 1
+        ) AS lc ON true
+      `);
 
-      const escRows = await tx
+      const agg = (aggResult.rows[0] ?? {}) as Partial<OverviewAggregateRow>;
+
+      const recentEscRows = await tx
         .select({
           id: escalations.id,
           conversationId: escalations.conversationId,
+          customerUsername: conversations.customerUsername,
+          customerIgId: conversations.customerIgId,
           reason: escalations.reason,
           status: escalations.status,
           createdAt: escalations.createdAt,
         })
         .from(escalations)
+        .innerJoin(
+          conversations,
+          eq(escalations.conversationId, conversations.id)
+        )
         .where(eq(escalations.businessId, businessId))
-        .orderBy(desc(escalations.createdAt));
+        .orderBy(desc(escalations.createdAt))
+        .limit(5);
 
-      const productRows = await tx
-        .select({ id: products.id })
-        .from(products)
-        .where(eq(products.businessId, businessId));
-
-      const latestConv = convRows[0] ?? null;
-      const latestMsgs = latestConv
+      const latestMsgs = agg.latest_conv_id
         ? await tx
             .select({
               id: messages.id,
@@ -123,7 +144,7 @@ export async function getDashboardOverview(
             .from(messages)
             .where(
               and(
-                eq(messages.conversationId, latestConv.id),
+                eq(messages.conversationId, agg.latest_conv_id),
                 eq(messages.businessId, businessId)
               )
             )
@@ -132,46 +153,46 @@ export async function getDashboardOverview(
         : [];
 
       return {
-        convRows,
-        escRows,
-        productsCount: productRows.length,
-        latestConv,
+        totalConversations: Number(agg.total_conversations ?? 0),
+        escalatedConversations: Number(agg.escalated_conversations ?? 0),
+        openEscalationsCount: Number(agg.open_escalations_count ?? 0),
+        productsCount: Number(agg.products_count ?? 0),
+        latestConv: agg.latest_conv_id
+          ? {
+              id: agg.latest_conv_id,
+              customerIgId: agg.latest_customer_ig_id ?? "customer",
+              customerUsername: agg.latest_customer_username ?? null,
+              status: (agg.latest_conv_status ?? "ai_active") as ConversationStatus,
+            }
+          : null,
+        recentEscRows,
         latestMsgs: latestMsgs.reverse(),
       };
     }),
   ]);
 
-  const totalConversations = tenantStats.convRows.length;
-  const escalatedConvIds = new Set(
-    tenantStats.escRows.map((item) => item.conversationId)
-  );
+  const totalConversations = tenantStats.totalConversations;
   const aiResolutionRate =
     totalConversations === 0
       ? 100
       : Math.round(
-          ((totalConversations - escalatedConvIds.size) / totalConversations) *
+          ((totalConversations - tenantStats.escalatedConversations) /
+            totalConversations) *
             100
         );
 
-  const openEscalationsCount = tenantStats.escRows.filter(
-    (item) => item.status === "open"
-  ).length;
+  const openEscalationsCount = tenantStats.openEscalationsCount;
 
-  const convHandleMap = new Map<string, string>();
-  for (const conv of tenantStats.convRows) {
-    convHandleMap.set(conv.id, conv.customerUsername ?? conv.customerIgId);
-  }
-
-  const recentEscalations: RecentEscalationItem[] = tenantStats.escRows
-    .slice(0, 5)
-    .map((esc) => ({
+  const recentEscalations: RecentEscalationItem[] = tenantStats.recentEscRows.map(
+    (esc) => ({
       id: esc.id,
       conversationId: esc.conversationId,
-      customerHandle: convHandleMap.get(esc.conversationId) ?? "customer",
+      customerHandle: esc.customerUsername ?? esc.customerIgId ?? "customer",
       reason: esc.reason,
       status: esc.status,
       createdAt: esc.createdAt.toISOString(),
-    }));
+    })
+  );
 
   const latestThread: LatestThreadPreview | null = tenantStats.latestConv
     ? {

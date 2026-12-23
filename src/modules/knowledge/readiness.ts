@@ -1,11 +1,6 @@
-import { eq } from "drizzle-orm";
+import { eq, sql } from "drizzle-orm";
 import { db } from "@/lib/db";
-import {
-  businesses,
-  knowledgeChunks,
-  policies,
-  products,
-} from "@/lib/db/schema";
+import { businesses } from "@/lib/db/schema";
 import { withTenant } from "@/lib/db/tenant";
 
 export interface ReadinessReport {
@@ -18,6 +13,14 @@ export interface ReadinessReport {
   totalKnowledgeChunks: number;
   score: number;
   warnings: string[];
+}
+
+interface ReadinessAggregateRow {
+  total_products: number | string;
+  products_missing_checkout_url: number | string;
+  has_shipping_policy: boolean;
+  has_refund_policy: boolean;
+  total_knowledge_chunks: number | string;
 }
 
 export async function getKnowledgeReadiness(
@@ -33,30 +36,29 @@ export async function getKnowledgeReadiness(
     .limit(1);
 
   const tenantData = await withTenant(businessId, async (tx) => {
-    const productRows = await tx
-      .select({
-        id: products.id,
-        checkoutUrl: products.checkoutUrl,
-      })
-      .from(products)
-      .where(eq(products.businessId, businessId));
+    const result = await tx.execute(sql`
+      SELECT
+        (SELECT count(*)::int FROM products WHERE business_id = ${businessId}::uuid) AS total_products,
+        (SELECT count(*)::int FROM products WHERE business_id = ${businessId}::uuid AND (checkout_url IS NULL OR btrim(checkout_url) = '')) AS products_missing_checkout_url,
+        EXISTS (
+          SELECT 1 FROM policies
+          WHERE business_id = ${businessId}::uuid AND type = 'shipping' AND is_active = true
+        ) AS has_shipping_policy,
+        EXISTS (
+          SELECT 1 FROM policies
+          WHERE business_id = ${businessId}::uuid AND type = 'refund' AND is_active = true
+        ) AS has_refund_policy,
+        (SELECT count(*)::int FROM knowledge_chunks WHERE business_id = ${businessId}::uuid) AS total_knowledge_chunks
+    `);
 
-    const policyRows = await tx
-      .select({
-        type: policies.type,
-        isActive: policies.isActive,
-      })
-      .from(policies)
-      .where(eq(policies.businessId, businessId));
-
-    const chunkRows = await tx
-      .select({
-        id: knowledgeChunks.id,
-      })
-      .from(knowledgeChunks)
-      .where(eq(knowledgeChunks.businessId, businessId));
-
-    return { productRows, policyRows, chunkRows };
+    const row = (result.rows[0] ?? {}) as Partial<ReadinessAggregateRow>;
+    return {
+      totalProducts: Number(row.total_products ?? 0),
+      productsMissingCheckoutUrl: Number(row.products_missing_checkout_url ?? 0),
+      hasShippingPolicy: Boolean(row.has_shipping_policy),
+      hasRefundPolicy: Boolean(row.has_refund_policy),
+      totalKnowledgeChunks: Number(row.total_knowledge_chunks ?? 0),
+    };
   });
 
   const hasBrandDescription = Boolean(
@@ -66,19 +68,13 @@ export async function getKnowledgeReadiness(
     business?.primaryCtaUrl && business.primaryCtaUrl.trim().length > 0
   );
 
-  const totalProducts = tenantData.productRows.length;
-  const productsMissingCheckoutUrl = tenantData.productRows.filter(
-    (item) => !item.checkoutUrl || item.checkoutUrl.trim().length === 0
-  ).length;
-
-  const hasShippingPolicy = tenantData.policyRows.some(
-    (item) => item.type === "shipping" && item.isActive
-  );
-  const hasRefundPolicy = tenantData.policyRows.some(
-    (item) => item.type === "refund" && item.isActive
-  );
-
-  const totalKnowledgeChunks = tenantData.chunkRows.length;
+  const {
+    totalProducts,
+    productsMissingCheckoutUrl,
+    hasShippingPolicy,
+    hasRefundPolicy,
+    totalKnowledgeChunks,
+  } = tenantData;
 
   let score = 0;
   const warnings: string[] = [];

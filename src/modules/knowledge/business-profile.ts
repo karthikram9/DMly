@@ -1,3 +1,4 @@
+import { cache } from "react";
 import { eq } from "drizzle-orm";
 import { z } from "zod";
 import { db } from "@/lib/db";
@@ -14,19 +15,19 @@ export type { ToneOfVoice, UpdateBusinessInput };
 
 const businessIdSchema = z.string().uuid("businessId must be a valid UUID");
 
-export async function getBusinessProfile(
-  businessId: string
-): Promise<Business | null> {
-  const validId = businessIdSchema.parse(businessId);
+export const getBusinessProfile = cache(
+  async (businessId: string): Promise<Business | null> => {
+    const validId = businessIdSchema.parse(businessId);
 
-  const [business] = await db
-    .select()
-    .from(businesses)
-    .where(eq(businesses.id, validId))
-    .limit(1);
+    const [business] = await db
+      .select()
+      .from(businesses)
+      .where(eq(businesses.id, validId))
+      .limit(1);
 
-  return business ?? null;
-}
+    return business ?? null;
+  }
+);
 
 export async function updateBusinessProfile(
   businessId: string,
