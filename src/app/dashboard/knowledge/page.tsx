@@ -72,7 +72,7 @@ export default function KnowledgePage() {
   return (
     <Suspense
       fallback={
-        <div className="rounded-xl border border-zinc-200 bg-white p-6 text-sm text-zinc-500 dark:border-zinc-800 dark:bg-zinc-900 dark:text-zinc-400">
+        <div className="rounded-2xl border border-[#DCE5DD] bg-white p-6 text-sm text-[#5A6B60] shadow-sm">
           Loading knowledge &amp; setup...
         </div>
       }
