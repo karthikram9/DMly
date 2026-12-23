@@ -20,18 +20,20 @@ body {
   font-family: var(--font-sans);
 }
 
+html[data-splash-seen="1"] [data-dmly-splash] {
+  display: none !important;
+}
+
 @keyframes dmly-d-rise {
   0% {
     transform: translateY(115%);
     opacity: 0.2;
-    color: #1E2326;
-    text-shadow: 0 0 1px rgba(255, 255, 255, 0.25);
+    color: #17221B;
   }
   100% {
     transform: translateY(0%);
     opacity: 1;
-    color: #E5ECE8;
-    text-shadow: 0 0 1px rgba(255, 255, 255, 0.35);
+    color: #17221B;
   }
 }
 
@@ -48,34 +50,30 @@ body {
 
 @keyframes dmly-wordmark-glow {
   0% {
-    color: #E5ECE8;
-    text-shadow: 0 0 0 rgba(52, 211, 153, 0);
+    color: #17221B;
+    filter: drop-shadow(0 0 0 rgba(22, 121, 76, 0));
   }
-  50% {
-    color: #FFFFFF;
-    text-shadow:
-      0 0 18px rgba(52, 211, 153, 0.55),
-      0 0 42px rgba(22, 121, 76, 0.75);
+  60% {
+    color: #16794C;
+    filter: drop-shadow(0 0 22px rgba(22, 121, 76, 0.55));
   }
   100% {
-    color: #FFFFFF;
-    text-shadow:
-      0 0 10px rgba(52, 211, 153, 0.3),
-      0 0 24px rgba(22, 121, 76, 0.45);
+    color: #16794C;
+    filter: drop-shadow(0 0 18px rgba(22, 121, 76, 0.45));
   }
 }
 
 @keyframes dmly-halo-pulse {
   0% {
     opacity: 0;
-    transform: scale(0.85);
+    transform: scale(0.8);
   }
-  50% {
-    opacity: 0.65;
-    transform: scale(1.05);
+  55% {
+    opacity: 1;
+    transform: scale(1.08);
   }
   100% {
-    opacity: 0.35;
+    opacity: 0.85;
     transform: scale(1);
   }
 }
